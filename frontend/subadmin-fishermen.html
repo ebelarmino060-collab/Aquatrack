@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Fishermen - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .sa-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: 12px; }
+        .sa-header h2 { margin: 0; font-size: 1.4rem; }
+        .sa-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: var(--space-lg); }
+        .sa-stat { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 16px 24px; text-align: center; min-width: 140px; }
+        .sa-stat-val { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+        .sa-stat-label { font-size: .78rem; color: var(--gray-400); margin-top: 2px; }
+        .fisherman-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .fisherman-info { flex: 1; min-width: 200px; }
+        .fisherman-name { font-weight: 700; font-size: 1rem; color: var(--gray-900); }
+        .fisherman-meta { font-size: .82rem; color: var(--gray-400); margin-top: 4px; }
+        .fisherman-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--gray-400); }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>My Fishermen</span></div>
+            <h1>🎣 My Fishermen</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl); max-width: 960px;">
+        <div id="alert-container"></div>
+
+        <div class="sa-stats" id="statsRow"></div>
+
+        <div class="card">
+            <div class="sa-header">
+                <h2>Supervised Fishermen</h2>
+            </div>
+            <div id="fishermenList">
+                <p class="text-gray text-center">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'sub_admin') window.location.href = 'dashboard.html';
+
+        async function loadPage() {
+            try {
+                const [statsRes, fishermenRes] = await Promise.all([
+                    api.get('/sub-admin/dashboard/stats'),
+                    api.get('/sub-admin/fishermen')
+                ]);
+
+                // Stats
+                if (statsRes.success) {
+                    const s = statsRes.stats;
+                    document.getElementById('statsRow').innerHTML = `
+                        <div class="sa-stat"><div class="sa-stat-val">${s.total_fishermen}</div><div class="sa-stat-label">Total Fishermen</div></div>
+                        <div class="sa-stat"><div class="sa-stat-val">${s.active_fishermen}</div><div class="sa-stat-label">Active</div></div>
+                        <div class="sa-stat"><div class="sa-stat-val">${s.total_products}</div><div class="sa-stat-label">Products</div></div>
+                        <div class="sa-stat"><div class="sa-stat-val">${s.total_orders}</div><div class="sa-stat-label">Orders</div></div>
+                    `;
+                }
+
+                // Fishermen list
+                const container = document.getElementById('fishermenList');
+                if (fishermenRes.success && fishermenRes.fishermen.length > 0) {
+                    container.innerHTML = fishermenRes.fishermen.map(f => `
+                        <div class="fisherman-card">
+                            <div class="fisherman-info">
+                                <div class="fisherman-name">🎣 ${f.full_name || f.username}</div>
+                                <div class="fisherman-meta">${f.email} &bull; ${f.phone || 'No phone'}</div>
+                                <div style="margin-top:6px;">${getStatusBadge(f.status)}</div>
+                            </div>
+                            <div class="fisherman-actions">
+                                ${f.status === 'active' 
+                                    ? `<button class="btn btn-sm btn-warning" onclick="updateStatus(${f.id}, 'suspended')">Suspend</button>`
+                                    : `<button class="btn btn-sm btn-success" onclick="updateStatus(${f.id}, 'active')">Activate</button>`
+                                }
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🎣</div>
+                            <p>No fishermen assigned to you yet.</p>
+                            <p style="font-size:.82rem;">Ask the system admin to assign fishermen to your supervision.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Failed to load fishermen data', 'danger');
+            }
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                const res = await api.put(`/sub-admin/fishermen/${id}/status`, { status });
+                if (res.success) {
+                    showAlert('Status updated', 'success');
+                    loadPage();
+                } else {
+                    showAlert(res.message || 'Failed', 'danger');
+                }
+            } catch (e) {
+                showAlert('Error updating status', 'danger');
+            }
+        }
+
+        loadPage();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">&copy; 2026 Aquatrack. All rights reserved.</div>
+        </div>
+    </footer>
+</body>
+</html>

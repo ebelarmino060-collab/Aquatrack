@@ -1,0 +1,530 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Aquatrack Seller Center</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .s-page { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
+
+        /* -- Tabs -- */
+        .s-tabs { position: sticky; top: 60px; z-index: 90; background: var(--white);
+                   display: flex; border-bottom: 2px solid var(--gray-200); margin-bottom: 16px; }
+        .s-tab { flex: 1; text-align: center; padding: 14px 8px; cursor: pointer;
+                 font-size: .85rem; font-weight: 600; color: var(--gray-500); border-bottom: 3px solid transparent;
+                 transition: var(--transition-fast); position: relative; }
+        .s-tab:hover { color: var(--primary); }
+        .s-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .s-tab .badge { display: inline-block; background: var(--danger); color: var(--white);
+                        font-size: .65rem; padding: 1px 6px; border-radius: var(--radius-full);
+                        position: absolute; top: 6px; margin-left: 2px; }
+
+        /* -- Search -- */
+        .s-search { background: var(--white); padding: 12px 16px; border-radius: var(--radius-sm);
+                     margin-bottom: 12px; box-shadow: var(--shadow-sm); display: flex; gap: 10px; align-items: center; }
+        .s-search input { flex: 1; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                          padding: 9px 14px; font-size: .85rem; outline: none; font-family: inherit;
+                          transition: var(--transition-fast); }
+        .s-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+
+        /* -- Stats Bar -- */
+        .s-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+                    gap: 10px; margin-bottom: 16px; }
+        .s-stat { background: var(--white); border-radius: var(--radius-md); padding: 14px 16px; text-align: center;
+                  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); }
+        .s-stat .num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .s-stat .lbl { font-size: .75rem; color: var(--gray-400); margin-top: 2px; }
+
+        /* -- Order Card -- */
+        .s-order-card { background: var(--white); border-radius: var(--radius-md); margin-bottom: 12px;
+                        box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow: hidden; }
+        .s-order-header { display: flex; align-items: center; justify-content: space-between;
+                          padding: 12px 16px; border-bottom: 1px dashed var(--gray-200); }
+        .s-order-header .buyer { font-weight: 600; font-size: .9rem; color: var(--gray-800); }
+        .s-order-header .oid { font-size: .75rem; color: var(--gray-400); }
+        .s-order-header .status-label { font-size: .7rem; font-weight: 700; text-transform: uppercase;
+                                         padding: 3px 10px; border-radius: var(--radius-full); letter-spacing: .5px; }
+        .sl-pending   { background: #fef3c7; color: #92400e; }
+        .sl-processing { background: #e0e7ff; color: #3730a3; }
+        .sl-shipped   { background: #e0e7ff; color: #3730a3; }
+        .sl-delivered  { background: #dcfce7; color: #065f46; }
+        .sl-cancelled  { background: #fee2e2; color: #991b1b; }
+
+        .pay-badge { font-size: .65rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full);
+                     margin-left: 8px; text-transform: uppercase; }
+        .pay-paid   { background: #dcfce7; color: #065f46; }
+        .pay-unpaid { background: #fee2e2; color: #991b1b; }
+        .pay-failed { background: #fecaca; color: #7f1d1d; }
+
+        .s-order-body { padding: 12px 16px; }
+        .s-product-row { display: flex; align-items: center; gap: 12px; padding: 6px 0;
+                         border-bottom: 1px solid var(--gray-100); }
+        .s-product-row:last-child { border-bottom: none; }
+        .s-product-row .fish-icon { width: 48px; height: 48px; background: var(--primary-50);
+                                     border-radius: var(--radius-sm); display: flex; align-items: center;
+                                     justify-content: center; font-size: 1.5rem; flex-shrink: 0; overflow: hidden; }
+        .s-product-row .fish-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .s-product-row .pname { font-size: .85rem; font-weight: 500; color: var(--gray-800); }
+        .s-product-row .pdetail { font-size: .75rem; color: var(--gray-400); }
+        .s-product-row .pprice { margin-left: auto; font-weight: 600; color: var(--primary); white-space: nowrap; }
+
+        .s-order-footer { display: flex; align-items: center; justify-content: space-between;
+                          padding: 10px 16px; border-top: 1px dashed var(--gray-200); background: var(--gray-50); }
+        .s-order-footer .info { font-size: .75rem; color: var(--gray-400); }
+        .s-order-footer .total { font-size: 1rem; font-weight: 700; color: var(--primary); }
+
+        .s-order-actions { display: flex; align-items: center; gap: 8px;
+                           padding: 10px 16px; border-top: 1px solid var(--gray-200); background: var(--gray-50); }
+        .s-select { padding: 7px 12px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                    font-size: .78rem; outline: none; cursor: pointer; font-family: inherit;
+                    transition: var(--transition-fast); }
+        .s-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .s-btn { padding: 7px 16px; border: none; border-radius: var(--radius-sm); font-size: .8rem;
+                 font-weight: 600; cursor: pointer; transition: var(--transition-fast); font-family: inherit; }
+        .s-btn-primary { background: var(--primary); color: var(--white); }
+        .s-btn-primary:hover { background: var(--primary-dark); }
+        .s-btn-success { background: var(--success); color: var(--white); }
+        .s-btn-success:hover { background: #15803d; }
+        .s-btn-outline { background: transparent; border: 1.5px solid var(--gray-200); color: var(--gray-600); }
+        .s-btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .s-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .s-empty { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+        .s-empty .icon { font-size: 3rem; margin-bottom: 12px; }
+
+        .s-actions-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .s-date { font-size: .72rem; color: var(--gray-400); }
+
+        /* ── GCash Reference Banner ── */
+        .gcash-ref-banner { display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+                            background: #dbeafe; border-top: 1px solid #93c5fd; }
+        .gcash-ref-banner .ref-icon { font-size: 1.3rem; }
+        .gcash-ref-banner .ref-info { flex: 1; }
+        .gcash-ref-banner .ref-label { font-size: .72rem; color: #1e40af; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+        .gcash-ref-banner .ref-number { font-size: .95rem; font-weight: 700; color: #1e3a8a; letter-spacing: 1px; margin-top: 2px; }
+        .gcash-ref-banner .ref-hint { font-size: .7rem; color: #3b82f6; margin-top: 2px; }
+        .s-btn-confirm { background: #22c55e; color: white; padding: 8px 16px; border: none; border-radius: var(--radius-sm);
+                         font-size: .78rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .s-btn-confirm:hover { background: #16a34a; }
+        .pay-pending { background: #fef3c7; color: #92400e; }
+
+        /* ── Product Requests ── */
+        .s-requests { background: var(--white); border-radius: var(--radius-md); padding: 16px;
+                  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 16px; }
+        .s-requests-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .s-requests-header h3 { font-size: 1rem; margin: 0; }
+        .s-requests-sub { font-size: .78rem; color: var(--gray-400); margin-top: 2px; }
+        .s-request-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--gray-100); }
+        .s-request-row:first-child { border-top: none; }
+        .s-request-info { flex: 1; min-width: 0; }
+        .s-request-title { font-size: .86rem; font-weight: 600; color: var(--gray-800); }
+        .s-request-meta { font-size: .74rem; color: var(--gray-400); margin-top: 2px; }
+        .s-request-note { font-size: .78rem; color: var(--gray-500); margin-top: 6px; }
+        .s-request-actions { display: flex; gap: 8px; align-items: center; }
+        .s-request-badge { font-size: .68rem; font-weight: 600; text-transform: uppercase; padding: 3px 8px; border-radius: var(--radius-full); }
+        .s-request-badge.pending { background: #fef3c7; color: #92400e; }
+        .s-request-badge.approved { background: #dcfce7; color: #065f46; }
+        .s-request-badge.rejected { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <!-- Tabs -->
+        <div class="s-tabs" id="orderTabs">
+            <div class="s-tab active" data-filter="all">All <span class="badge" id="cnt-all"></span></div>
+            <div class="s-tab" data-filter="unpaid">Unpaid <span class="badge" id="cnt-unpaid"></span></div>
+            <div class="s-tab" data-filter="to-ship">To Ship <span class="badge" id="cnt-toship"></span></div>
+            <div class="s-tab" data-filter="shipping">Shipping <span class="badge" id="cnt-shipping"></span></div>
+            <div class="s-tab" data-filter="completed">Completed <span class="badge" id="cnt-completed"></span></div>
+            <div class="s-tab" data-filter="cancelled">Cancelled <span class="badge" id="cnt-cancelled"></span></div>
+        </div>
+
+        <!-- Search -->
+        <div class="s-search">
+            <input type="text" id="searchInput" placeholder="Search by order ID, buyer name, or product...">
+            <input type="date" id="dateFrom" class="s-select" title="From date">
+            <input type="date" id="dateTo" class="s-select" title="To date">
+            <button class="s-btn s-btn-outline" onclick="clearDateFilter()">Clear Dates</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="s-stats" id="statsBar"></div>
+
+        <!-- Product Requests -->
+        <div class="s-requests" id="requestsPanel">
+            <div class="s-requests-header">
+                <div>
+                    <h3>Product Requests</h3>
+                    <div class="s-requests-sub">Buyer requests that need your approval</div>
+                </div>
+                <span class="badge badge-warning" id="pendingRequestCount"></span>
+            </div>
+            <div id="requestsContainer"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Orders -->
+        <div id="ordersContainer"></div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const token = api.getToken();
+        let allOrders = [];
+        let currentFilter = 'all';
+        let allRequests = [];
+
+        if (!token) { window.location.href = 'login.html'; }
+
+        function getDefaultDateFrom() {
+            const d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function initDateFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+        }
+        function clearDateFilter() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            renderOrders();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateFilters();
+            fetchOrders();
+            fetchRequests();
+            document.getElementById('searchInput').addEventListener('input', renderOrders);
+            document.getElementById('dateFrom').addEventListener('change', renderOrders);
+            document.getElementById('dateTo').addEventListener('change', renderOrders);
+            document.querySelectorAll('.s-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.filter;
+                    renderOrders();
+                });
+            });
+        });
+
+        async function fetchOrders() {
+            try {
+                const data = await api.get('/orders/seller/orders');
+                if (!data.success) throw new Error(data.message || 'Failed to load');
+                allOrders = data.orders || [];
+                renderStats();
+                renderOrders();
+            } catch (e) {
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">🐟</div><p>' + e.message + '</p></div>';
+            }
+        }
+
+        async function fetchRequests() {
+            try {
+                const data = await api.get('/product-requests/seller');
+                if (!data.success) throw new Error(data.message || 'Failed to load requests');
+                allRequests = data.requests || [];
+                renderRequests();
+            } catch (e) {
+                document.getElementById('requestsContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">📦</div><p>' + e.message + '</p></div>';
+            }
+        }
+
+        function renderRequests() {
+            const pendingCount = allRequests.filter(r => r.status === 'pending').length;
+            const countEl = document.getElementById('pendingRequestCount');
+            if (countEl) countEl.textContent = pendingCount ? pendingCount : '';
+
+            if (pendingCount > 0) {
+                showToast('You have ' + pendingCount + ' pending product request(s).', 'warning');
+            }
+
+            if (!allRequests.length) {
+                document.getElementById('requestsContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">📦</div><p>No requests yet</p></div>';
+                return;
+            }
+
+            document.getElementById('requestsContainer').innerHTML = allRequests.map(r => {
+                const badgeClass = r.status === 'approved' ? 'approved' : (r.status === 'rejected' ? 'rejected' : 'pending');
+                const date = new Date(r.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+                const noteHtml = r.note ? '<div class="s-request-note">Note: ' + escHtml(r.note) + '</div>' : '';
+                const approveBtn = r.status === 'pending'
+                    ? '<button class="s-btn s-btn-success" onclick="approveRequest(' + r.id + ')">Confirm</button>'
+                    : '';
+
+                return '<div class="s-request-row">' +
+                    '<div class="s-request-info">' +
+                        '<div class="s-request-title">' + escHtml(r.product_name) + ' · ' + r.requested_qty + ' ' + (r.unit || '') + '</div>' +
+                        '<div class="s-request-meta">Buyer: ' + escHtml(r.buyer_name || 'Customer') + ' · ' + date + '</div>' +
+                        noteHtml +
+                    '</div>' +
+                    '<div class="s-request-actions">' +
+                        '<span class="s-request-badge ' + badgeClass + '">' + r.status + '</span>' +
+                        approveBtn +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function approveRequest(requestId) {
+            if (!confirm('Confirm this product request?')) return;
+            try {
+                const data = await api.put('/product-requests/' + requestId + '/approve', {});
+                if (!data.success) throw new Error(data.message || 'Failed to approve request');
+                showAlert('Request approved!', 'success');
+                fetchRequests();
+            } catch (e) {
+                showAlert('Error: ' + e.message, 'danger');
+            }
+        }
+
+
+        function renderStats() {
+            // Use date+search filtered orders for accurate counts
+            const base = getBaseFilteredOrders();
+            const stats = [
+                { lbl: 'All Orders', num: base.length, color: '#6366f1' },
+                { lbl: 'Unpaid', num: base.filter(o=>o.payment_status!=='paid').length, color: '#ef4444' },
+                { lbl: 'To Ship', num: base.filter(o=>o.status==='processing').length, color: '#eab308' },
+                { lbl: 'Shipping', num: base.filter(o=>o.status==='shipped').length, color: '#8b5cf6' },
+                { lbl: 'Completed', num: base.filter(o=>o.status==='delivered').length, color: '#22c55e' },
+                { lbl: 'Revenue', num: '₱' + base.filter(o=>o.status==='delivered')
+                    .reduce((s,o)=>s+parseFloat(o.seller_total||0),0).toFixed(2), color: '#6366f1', noNum: true }
+            ];
+            document.getElementById('statsBar').innerHTML = stats.map(s =>
+                '<div class="s-stat"><div class="num" style="color:'+s.color+'">'+(s.noNum?s.num:s.num)+'</div><div class="lbl">'+s.lbl+'</div></div>'
+            ).join('');
+
+            // badges — also based on filtered orders
+            const set = (id, n) => { const el = document.getElementById(id); if(el) el.textContent = n||''; };
+            set('cnt-all', base.length);
+            set('cnt-unpaid', base.filter(o=>o.payment_status!=='paid').length || '');
+            set('cnt-toship', base.filter(o=>o.status==='processing').length || '');
+            set('cnt-shipping', base.filter(o=>o.status==='shipped').length || '');
+            set('cnt-completed', base.filter(o=>o.status==='delivered').length || '');
+            set('cnt-cancelled', base.filter(o=>o.status==='cancelled').length || '');
+        }
+
+        // Returns orders filtered by date range + search (but NOT by tab)
+        function getBaseFilteredOrders() {
+            let list = [...allOrders];
+
+            const fromVal = document.getElementById('dateFrom').value;
+            const toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                const from = new Date(fromVal); from.setHours(0,0,0,0);
+                list = list.filter(o => new Date(o.created_at) >= from);
+            }
+            if (toVal) {
+                const to = new Date(toVal); to.setHours(23,59,59,999);
+                list = list.filter(o => new Date(o.created_at) <= to);
+            }
+
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (q) {
+                list = list.filter(o =>
+                    ('#'+o.id).includes(q) ||
+                    (o.customer_name||'').toLowerCase().includes(q) ||
+                    (o.items||[]).some(i => (i.name||'').toLowerCase().includes(q))
+                );
+            }
+            return list;
+        }
+
+        function filterOrders() {
+            let list = getBaseFilteredOrders();
+            if (currentFilter === 'unpaid') list = list.filter(o => o.payment_status !== 'paid');
+            else if (currentFilter === 'to-ship') list = list.filter(o => o.status === 'processing');
+            else if (currentFilter === 'shipping') list = list.filter(o => o.status === 'shipped');
+            else if (currentFilter === 'completed') list = list.filter(o => o.status === 'delivered');
+            else if (currentFilter === 'cancelled') list = list.filter(o => o.status === 'cancelled');
+
+            return list;
+        }
+
+        function renderOrders() {
+            // Update badges + stats whenever we re-render
+            renderStats();
+            const list = filterOrders();
+            if (!list.length) {
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">🐟</div><p>No orders found</p></div>';
+                return;
+            }
+            document.getElementById('ordersContainer').innerHTML = list.map(o => {
+                const statusCls = 'sl-' + o.status;
+                const payCls = o.payment_status === 'paid' ? 'pay-paid' : (o.payment_status === 'failed' ? 'pay-failed' : (o.payment_status === 'pending' ? 'pay-pending' : 'pay-unpaid'));
+                const payLabel = (o.payment_status || 'unpaid').toUpperCase();
+                const items = o.items || [];
+                const sellerTotal = items.reduce((s,i) => s + (parseFloat(i.price)*i.quantity), 0);
+                const date = new Date(o.created_at).toLocaleDateString('en-PH', {month:'short',day:'numeric',year:'numeric'});
+
+                const isFinal = o.status === 'delivered' || o.status === 'cancelled';
+
+                return '<div class="s-order-card">' +
+                    '<div class="s-order-header">' +
+                        '<div><span class="buyer">'+escHtml(o.customer_name||'Customer')+'</span>' +
+                        ' <span class="oid">#'+o.id+'</span>' +
+                        ' <span class="pay-badge '+payCls+'">'+payLabel+'</span></div>' +
+                        '<div><span class="s-date">'+date+'</span> ' +
+                        '<span class="status-label '+statusCls+'">'+o.status.toUpperCase()+'</span></div>' +
+                    '</div>' +
+                    '<div class="s-order-body">' +
+                        (items.length ? items.map(i =>
+                            '<div class="s-product-row">' +
+                                '<div class="fish-icon">'+(i.image ? '<img src="'+API_BASE_URL.replace('/api','')+i.image+'" alt="'+escHtml(i.name)+'">' : '🐟')+'</div>' +
+                                '<div><div class="pname">'+escHtml(i.name)+'</div>' +
+                                '<div class="pdetail">Qty: '+i.quantity+'</div></div>' +
+                                '<div class="pprice">₱'+(parseFloat(i.price)*i.quantity).toFixed(2)+'</div>' +
+                            '</div>'
+                        ).join('') : '<div class="s-product-row"><div class="pdetail">No items</div></div>') +
+                    '</div>' +
+                    '<div class="s-order-footer">' +
+                        '<div class="info">'+escHtml(o.shipping_address||'No address')+'</div>' +
+                        '<div class="total">Order Total: ₱'+sellerTotal.toFixed(2)+'</div>' +
+                    '</div>' +
+                    // GCash Reference Banner (show when GCash order has reference submitted)
+                    (o.payment_method === 'gcash' && o.gcash_reference && o.payment_status !== 'paid' ?
+                        '<div class="gcash-ref-banner">' +
+                            '<div class="ref-icon">💳</div>' +
+                            '<div class="ref-info">' +
+                                '<div class="ref-label">GCash Reference Number</div>' +
+                                '<div class="ref-number">' + escHtml(o.gcash_reference) + '</div>' +
+                                '<div class="ref-hint">Verify this in your GCash app, then confirm as Paid</div>' +
+                            '</div>' +
+                            '<button class="s-btn-confirm" onclick="confirmGcashPayment(' + o.id + ')">\u2713 Confirm Paid</button>' +
+                        '</div>' : '') +
+                    (o.payment_method === 'gcash' && o.gcash_reference && o.payment_status === 'paid' ?
+                        '<div class="gcash-ref-banner" style="background:#dcfce7;border-color:#86efac;">' +
+                            '<div class="ref-icon">\u2705</div>' +
+                            '<div class="ref-info">' +
+                                '<div class="ref-label" style="color:#065f46;">GCash Payment Verified</div>' +
+                                '<div class="ref-number" style="color:#065f46;">' + escHtml(o.gcash_reference) + '</div>' +
+                            '</div>' +
+                        '</div>' : '') +
+                    '<div class="s-order-actions">' +
+                        '<select class="s-select" onchange="updatePayment('+o.id+',this.value)"' + (isFinal ? ' disabled' : '') + '>' +
+                            '<option value="">-- Payment --</option>' +
+                            '<option value="pending"'+(o.payment_status==='pending'?' selected':'')+'>Pending</option>' +
+                            '<option value="paid"'+(o.payment_status==='paid'?' selected':'')+'>Paid</option>' +
+                            '<option value="failed"'+(o.payment_status==='failed'?' selected':'')+'>Failed</option>' +
+                        '</select>' +
+                        '<div class="s-actions-right">' +
+                            '<select class="s-select" id="status-'+o.id+'"' + (isFinal ? ' disabled' : '') + '>' +
+                                '<option value="processing"'+(o.status==='processing'?' selected':'')+'>Processing</option>' +
+                                '<option value="shipped"'+(o.status==='shipped'?' selected':'')+'>Shipped</option>' +
+                                '<option value="delivered"'+(o.status==='delivered'?' selected':'')+'>Delivered</option>' +
+                                '<option value="cancelled"'+(o.status==='cancelled'?' selected':'')+'>Cancelled</option>' +
+                            '</select>' +
+                            (!isFinal ? '<button class="s-btn s-btn-primary" onclick="updateStatusFromSelect('+o.id+')">Update Status</button>' : '') +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function escHtml(s) {
+            const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+        }
+
+        async function updateStatusFromSelect(orderId) {
+            const sel = document.getElementById('status-' + orderId);
+            if (!sel) return;
+            const status = sel.value;
+            if (!confirm('Set order #' + orderId + ' to ' + status.toUpperCase() + '?')) return;
+            try {
+                const data = await api.put('/orders/seller/orders/' + orderId + '/status', { status });
+                if (!data.success) throw new Error(data.message);
+                showAlert('Order updated!', 'success');
+                fetchOrders();
+            } catch (e) { showAlert('Error: ' + e.message, 'danger'); }
+        }
+
+        async function updateStatus(orderId, status) {
+            if (!confirm('Set order #' + orderId + ' to ' + status.toUpperCase() + '?')) return;
+            try {
+                const data = await api.put('/orders/seller/orders/' + orderId + '/status', { status });
+                if (!data.success) throw new Error(data.message);
+                showAlert('Order updated!', 'success');
+                fetchOrders();
+            } catch (e) { showAlert('Error: ' + e.message, 'danger'); }
+        }
+
+        async function updatePayment(orderId, status) {
+            if (!status) return;
+            try {
+                const data = await api.put('/orders/seller/orders/' + orderId + '/payment', { payment_status: status });
+                if (!data.success) throw new Error(data.message);
+                showAlert('Payment status updated!', 'success');
+                fetchOrders();
+            } catch (e) { showAlert('Error: ' + e.message, 'danger'); }
+        }
+
+        async function confirmGcashPayment(orderId) {
+            if (!confirm('Confirm that you received the GCash payment for order #' + orderId + '?')) return;
+            try {
+                const data = await api.put('/orders/seller/orders/' + orderId + '/payment', { payment_status: 'paid' });
+                if (!data.success) throw new Error(data.message);
+                showAlert('Payment confirmed! Order #' + orderId + ' marked as Paid.', 'success');
+                fetchOrders();
+            } catch (e) { showAlert('Error: ' + e.message, 'danger'); }
+        }
+
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="width:22px;height:22px;vertical-align:middle;margin-right:4px;"> Aquatrack</div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

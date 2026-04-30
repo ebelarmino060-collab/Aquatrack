@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(160deg, #eef2ff 0%, var(--gray-50) 100%);
+        }
+        .login-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 420px;
+            padding: 44px 36px 36px;
+            border: 1px solid var(--gray-200);
+            animation: fadeIn .4s cubic-bezier(.4,0,.2,1);
+        }
+        .brand { text-align: center; margin-bottom: 28px; }
+        .brand-icon { font-size: 3rem; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; }
+        .brand-name { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -.03em; }
+        .brand-tagline { font-size: .82rem; color: var(--gray-400); margin-top: 4px; }
+        .card-heading { font-size: 1.25rem; font-weight: 700; color: var(--gray-900); text-align: center; margin-bottom: 24px; }
+        #alert-container { margin-bottom: 16px; }
+        #alert-container:empty { margin-bottom: 0; }
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: .88rem;
+            font-family: inherit;
+            color: var(--gray-800);
+            outline: none;
+            transition: var(--transition-fast);
+            background: var(--white);
+        }
+        .form-input::placeholder { color: var(--gray-400); }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .login-card .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            margin-top: 8px;
+        }
+        .card-footer { text-align: center; margin-top: 22px; font-size: .85rem; color: var(--gray-400); }
+        .card-footer a { color: var(--primary); font-weight: 600; }
+        .card-footer a:hover { text-decoration: underline; }
+        .forgot-password-link {
+            text-align: right;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        .forgot-password-link a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        .forgot-password-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand">
+            <div class="brand-icon"><img src="img/logo.svg" alt="Aquatrack" style="height:36px;width:auto;"></div>
+            <div class="brand-tagline">Fresh Fish Marketplace</div>
+        </div>
+
+        <div class="card-heading">Log In</div>
+
+        <div id="alert-container"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                <div class="forgot-password-link">
+                    <a href="forgot-password.html">Forgot password?</a>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+
+        <div class="card-footer">
+            Don't have an account? <a href="register.html">Create one</a>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

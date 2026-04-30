@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCash Settings - Aquatrack Admin</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="dashboard.html">Dashboard</a> <span>/</span>
+                <span>GCash Settings</span>
+            </div>
+            <h1>💳 Admin GCash Settings</h1>
+            <p>Configure your GCash account to receive your 3% commission earnings</p>
+        </div>
+    </section>
+
+    <div class="container" style="padding-bottom:3rem;">
+        <div id="alert-container"></div>
+
+        <!-- Commission Payout Info -->
+        <div class="payout-banner">
+            <div class="payout-banner-icon">💰</div>
+            <div>
+                <h4>Your 3% Commission Earnings</h4>
+                <p>Set up your GCash account below. When commissions are settled, the 3% admin share will be directed to this GCash account.</p>
+            </div>
+            <div style="margin-left:auto;text-align:right;">
+                <div style="font-size:.78rem;color:#15803d;">Total Pending</div>
+                <div id="pendingAmount" style="font-size:1.3rem;font-weight:800;color:#166534;">₱0.00</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+            <!-- GCash Number -->
+            <div class="gcash-settings-card">
+                <h3>📱 GCash Number</h3>
+                <p style="font-size:.82rem;color:var(--gray-500);margin-bottom:16px;">
+                    Enter your GCash-registered mobile number where commission payouts will be sent.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">GCash Mobile Number</label>
+                    <input type="tel" id="gcashNumber" class="form-control" placeholder="09XX XXX XXXX" maxlength="15">
+                </div>
+                <button class="btn btn-primary" onclick="saveGcashNumber()">Save Number</button>
+
+                <div id="currentNumber" style="margin-top:16px;display:none;">
+                    <div class="gcash-info-row">
+                        <span class="gcash-info-label">Current Number</span>
+                        <span class="gcash-info-value" id="displayNumber">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GCash QR Code -->
+            <div class="gcash-settings-card">
+                <h3>📷 GCash QR Code</h3>
+                <p style="font-size:.82rem;color:var(--gray-500);margin-bottom:16px;">
+                    Upload your GCash QR code image. Sellers and the system can scan this for payouts.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">QR Code Image</label>
+                    <input type="file" id="qrImage" class="form-control" accept="image/*">
+                </div>
+                <button class="btn btn-primary" onclick="uploadQR()">Upload QR Code</button>
+
+                <div id="currentQR" style="margin-top:16px;display:none;text-align:center;">
+                    <p style="font-size:.78rem;color:var(--gray-500);margin-bottom:8px;">Current QR Code:</p>
+                    <img id="displayQR" src="" alt="GCash QR" style="max-width:200px;border-radius:12px;border:2px solid var(--gray-200);box-shadow:var(--shadow-sm);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Commission Summary -->
+        <div class="card" style="margin-top:24px;">
+            <h3 style="margin-bottom:16px;">📊 Commission Summary</h3>
+            <div class="earnings-grid">
+                <div class="earnings-card primary">
+                    <div class="icon">💰</div>
+                    <div class="value" id="totalCommission">₱0.00</div>
+                    <div class="label">Total Commission Earned</div>
+                </div>
+                <div class="earnings-card success">
+                    <div class="icon">✅</div>
+                    <div class="value" id="settledCommission">₱0.00</div>
+                    <div class="label">Settled (Received)</div>
+                </div>
+                <div class="earnings-card warning">
+                    <div class="icon">⏳</div>
+                    <div class="value" id="pendingCommission">₱0.00</div>
+                    <div class="label">Pending Settlement</div>
+                </div>
+            </div>
+
+            <div class="info-banner">
+                ℹ️ Commissions are automatically calculated at <strong>3%</strong> of every completed transaction. 
+                When you settle a commission on the <a href="admin-commissions.html" style="color:var(--primary);font-weight:600;">Commissions page</a>, 
+                the amount will be directed to your GCash account above.
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="admin-commissions.html">Commissions</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+            <div class="footer-bottom">© 2026 Aquatrack. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'admin') window.location.href = 'login.html';
+
+        async function loadSettings() {
+            try {
+                const [settingsRes, statsRes] = await Promise.all([
+                    api.get('/admin/gcash-settings'),
+                    api.get('/admin/commissions/stats')
+                ]);
+
+                if (settingsRes.success) {
+                    if (settingsRes.gcash_number) {
+                        document.getElementById('gcashNumber').value = settingsRes.gcash_number;
+                        document.getElementById('displayNumber').textContent = settingsRes.gcash_number;
+                        document.getElementById('currentNumber').style.display = 'block';
+                    }
+                    if (settingsRes.gcash_qr) {
+                        var apiBase = API_BASE_URL.replace('/api', '');
+                        document.getElementById('displayQR').src = apiBase + settingsRes.gcash_qr;
+                        document.getElementById('currentQR').style.display = 'block';
+                    }
+                }
+
+                if (statsRes.success && statsRes.stats) {
+                    var s = statsRes.stats;
+                    document.getElementById('totalCommission').textContent = formatCurrency(s.total_commission);
+                    document.getElementById('settledCommission').textContent = formatCurrency(s.settled_commission);
+                    document.getElementById('pendingCommission').textContent = formatCurrency(s.pending_commission);
+                    document.getElementById('pendingAmount').textContent = formatCurrency(s.pending_commission);
+                }
+            } catch (e) {
+                console.error('Error loading settings:', e);
+                showAlert('Error loading GCash settings', 'danger');
+            }
+        }
+
+        async function saveGcashNumber() {
+            var num = document.getElementById('gcashNumber').value.trim();
+            if (!num) { showAlert('Please enter a GCash number', 'warning'); return; }
+
+            try {
+                var res = await api.put('/admin/gcash-settings', { gcash_number: num });
+                if (res.success) {
+                    showAlert('GCash number saved successfully!', 'success');
+                    document.getElementById('displayNumber').textContent = num;
+                    document.getElementById('currentNumber').style.display = 'block';
+                } else {
+                    showAlert(res.message || 'Failed to save', 'danger');
+                }
+            } catch (e) {
+                showAlert(e.message || 'Error saving GCash number', 'danger');
+            }
+        }
+
+        async function uploadQR() {
+            var fileInput = document.getElementById('qrImage');
+            if (!fileInput.files || !fileInput.files[0]) {
+                showAlert('Please select a QR code image', 'warning'); return;
+            }
+
+            var formData = new FormData();
+            formData.append('qr_image', fileInput.files[0]);
+
+            try {
+                var token = api.getToken();
+                var response = await fetch(API_BASE_URL + '/admin/gcash-qr', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token },
+                    body: formData
+                });
+                var data = await response.json();
+
+                if (data.success) {
+                    showAlert('QR code uploaded successfully!', 'success');
+                    var apiBase = API_BASE_URL.replace('/api', '');
+                    document.getElementById('displayQR').src = apiBase + data.qr_path;
+                    document.getElementById('currentQR').style.display = 'block';
+                } else {
+                    showAlert(data.message || 'Failed to upload QR', 'danger');
+                }
+            } catch (e) {
+                showAlert('Error uploading QR code', 'danger');
+            }
+        }
+
+        loadSettings();
+    </script>
+</body>
+</html>

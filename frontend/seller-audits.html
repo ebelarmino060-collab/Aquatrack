@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Audit Trails - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>My Audits</span></div>
+            <h1>📋 My Audit Trails</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl);">
+        <div id="alert-container"></div>
+        <div class="date-filter-bar">
+            <label>Date Range:</label>
+            <input type="date" id="dateFrom">
+            <input type="date" id="dateTo">
+            <button onclick="clearDateFilter()">Clear Dates</button>
+        </div>
+        <div class="card">
+            <div id="audits-container"><div class="spinner"></div></div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        var user = api.getUser();
+        if (!user || user.role !== 'fishermen') window.location.href = 'dashboard.html';
+
+        let allAudits = [];
+GMAIL_USER=your-actual-gmail@gmail.com
+GMAIL_APP_PASSWORD=your-16-char-app-password
+        function getDefaultDateFrom() {
+            const d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function initDateFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            document.getElementById('dateFrom').addEventListener('change', renderAudits);
+            document.getElementById('dateTo').addEventListener('change', renderAudits);
+        }
+        function clearDateFilter() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            renderAudits();
+        }
+
+        async function loadAudits() {
+            const container = document.getElementById('audits-container');
+            let data;
+            try {
+                data = await api.get('/audits/mine');
+            } catch (e) {
+                container.innerHTML = `<p class="text-center text-danger">Error loading audits: ${e.message || e}</p>`;
+                return;
+            }
+
+            if (!data || !data.success) { container.innerHTML = '<p class="text-center text-danger">Error loading audits</p>'; return; }
+            allAudits = data.audits || [];
+            renderAudits();
+        }
+
+        function renderAudits() {
+            const container = document.getElementById('audits-container');
+            let filtered = [...allAudits];
+
+            const fromVal = document.getElementById('dateFrom').value;
+            const toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                const from = new Date(fromVal); from.setHours(0,0,0,0);
+                filtered = filtered.filter(a => new Date(a.created_at) >= from);
+            }
+            if (toVal) {
+                const to = new Date(toVal); to.setHours(23,59,59,999);
+                filtered = filtered.filter(a => new Date(a.created_at) <= to);
+            }
+
+            if (filtered.length === 0) { container.innerHTML = '<p class="text-center text-gray" style="padding: var(--space-xl);">No audit records found for this date range.</p>'; return; }
+
+            container.innerHTML = `
+                <div class="table-container" style="border: none; box-shadow: none;">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>Action</th><th>Details</th><th>IP Address</th><th>Date</th></tr></thead>
+                        <tbody>
+                            ${filtered.map(a => `
+                                <tr>
+                                    <td>${a.id}</td>
+                                    <td><span class="badge badge-primary">${a.action}</span></td>
+                                    <td style="max-width: 350px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${a.details || ''}</td>
+                                    <td style="font-family: monospace; font-size: 0.85rem;">${a.ip_address || ''}</td>
+                                    <td>${a.created_at}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { initDateFilters(); loadAudits(); });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

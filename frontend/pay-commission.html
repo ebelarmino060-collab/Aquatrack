@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay Commission - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .pc-wrapper {
+            min-height: 70vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .pc-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            max-width: 560px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .pc-header {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        .pc-header h1 { font-size: 1.2rem; margin-bottom: 4px; }
+        .pc-header .amount {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+        .pc-header .sub-label { opacity: .85; font-size: .85rem; }
+
+        .pc-body { padding: 24px; }
+
+        .pc-admin-info {
+            background: #fffbeb;
+            border: 1.5px solid #fbbf24;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .pc-admin-info .admin-label { font-size: .75rem; color: #92400e; font-weight: 600;
+                                       text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+        .pc-admin-info .admin-name { font-size: .9rem; font-weight: 600; color: var(--gray-800); margin-bottom: 12px; }
+        .pc-gcash-number {
+            display: inline-block;
+            background: var(--white);
+            border: 2px solid #f59e0b;
+            border-radius: var(--radius-md);
+            padding: 12px 24px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #d97706;
+            letter-spacing: 2px;
+            margin: 8px 0;
+        }
+        .pc-qr-container { margin: 16px 0; display: flex; flex-direction: column; align-items: center; }
+        .pc-qr-container img { max-width: 220px; max-height: 220px; border-radius: var(--radius-md);
+                                border: 2px solid var(--gray-200); box-shadow: var(--shadow-sm); }
+        .pc-no-info {
+            background: #fee2e2;
+            border: 1.5px solid #fca5a5;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            font-size: .85rem;
+            color: #991b1b;
+            margin-bottom: 20px;
+        }
+
+        /* Commission breakdown */
+        .pc-breakdown {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .pc-breakdown h4 { font-size: .85rem; color: var(--gray-600); margin-bottom: 12px; }
+        .pc-breakdown-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 0; font-size: .84rem; color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .pc-breakdown-row:last-child { border-bottom: none; }
+        .pc-breakdown-row.total { font-weight: 700; color: #d97706; font-size: .95rem; padding-top: 10px; border-top: 2px solid #fbbf24; }
+
+        /* Commission items list */
+        .pc-items { max-height: 200px; overflow-y: auto; margin-bottom: 16px; }
+        .pc-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 12px; font-size: .82rem; border-bottom: 1px solid var(--gray-100);
+        }
+        .pc-item:last-child { border-bottom: none; }
+        .pc-item .order-ref { color: var(--gray-500); }
+        .pc-item .comm-amount { font-weight: 600; color: #d97706; }
+
+        /* Steps */
+        .pc-steps { margin-bottom: 20px; }
+        .pc-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: .84rem; color: var(--gray-600); }
+        .pc-step .num { width: 24px; height: 24px; background: #f59e0b; color: var(--white); border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700;
+                        flex-shrink: 0; }
+
+        /* Reference Form */
+        .pc-ref-form { background: var(--gray-50); border-radius: var(--radius-md); padding: 20px;
+                       border: 1px solid var(--gray-200); }
+        .pc-ref-form label { display: block; font-size: .82rem; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+        .pc-ref-form input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                              font-size: 1rem; font-weight: 600; letter-spacing: 1.5px; outline: none; font-family: inherit;
+                              box-sizing: border-box; text-align: center; }
+        .pc-ref-form input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+        .pc-ref-form .hint { font-size: .72rem; color: var(--gray-400); margin-top: 4px; text-align: center; }
+        .pc-ref-form .pc-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: var(--radius-sm);
+                                font-size: .9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition-fast); }
+        .pc-btn-primary { background: #f59e0b; color: var(--white); }
+        .pc-btn-primary:hover { background: #d97706; }
+        .pc-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* Success state */
+        .pc-success { text-align: center; padding: 24px; }
+        .pc-success .icon { font-size: 3rem; margin-bottom: 12px; }
+        .pc-success h2 { color: var(--success); margin-bottom: 8px; }
+        .pc-success p { color: var(--gray-500); font-size: .85rem; }
+        .pc-success .ref-display { margin: 16px 0; padding: 12px; background: #dcfce7; border-radius: var(--radius-sm);
+                                    font-size: 1rem; font-weight: 700; color: #065f46; letter-spacing: 1px; }
+
+        .pc-alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: .85rem; display: none; }
+        .pc-alert.danger { background: #fee2e2; color: #991b1b; display: block; }
+
+        .pc-footer { padding: 0 24px 24px; text-align: center; }
+        .pc-footer a { color: #d97706; text-decoration: none; font-size: .85rem; font-weight: 500; }
+        .pc-footer a:hover { text-decoration: underline; }
+
+        .pc-empty { text-align: center; padding: 40px 20px; }
+        .pc-empty .icon { font-size: 3rem; margin-bottom: 12px; opacity: .4; }
+        .pc-empty p { color: var(--gray-500); font-size: .85rem; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+    <div class="pc-wrapper">
+        <div class="pc-card">
+            <div class="pc-header">
+                <p class="sub-label">3% Platform Commission</p>
+                <h1>💳 Pay Commission via GCash</h1>
+                <div class="amount" id="totalAmount">₱0.00</div>
+                <p class="sub-label" id="commissionCount">0 pending commission(s)</p>
+            </div>
+
+            <div class="pc-body" id="mainBody">
+                <div style="text-align:center;padding:40px 0;"><div class="spinner"></div><p class="text-gray" style="margin-top:12px;">Loading commission details...</p></div>
+            </div>
+
+            <div class="pc-footer">
+                <a href="my-earnings.html">← Back to My Earnings</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'fishermen') window.location.href = 'login.html';
+
+        let pendingCommissions = [];
+        let selectedIds = [];
+
+        document.addEventListener('DOMContentLoaded', loadCommissionPayment);
+
+        async function loadCommissionPayment() {
+            try {
+                // Load pending commissions and admin GCash info in parallel
+                const [commRes, adminRes] = await Promise.all([
+                    api.get('/payments/commission/pending'),
+                    api.get('/payments/admin-gcash').catch(() => ({ success: false }))
+                ]);
+
+                if (!commRes.success) throw new Error(commRes.message || 'Failed to load commissions');
+
+                pendingCommissions = commRes.commissions || [];
+                selectedIds = pendingCommissions.map(c => c.id);
+                const totalPending = parseFloat(commRes.total_pending) || 0;
+
+                document.getElementById('totalAmount').textContent = '₱' + totalPending.toFixed(2);
+                document.getElementById('commissionCount').textContent = pendingCommissions.length + ' pending commission(s)';
+
+                if (pendingCommissions.length === 0) {
+                    document.getElementById('mainBody').innerHTML =
+                        '<div class="pc-empty">' +
+                            '<div class="icon">✅</div>' +
+                            '<h3>No Pending Commissions</h3>' +
+                            '<p>All your commissions are settled. Great job!</p>' +
+                            '<a href="my-earnings.html" class="btn btn-primary" style="margin-top:16px;display:inline-block;text-decoration:none;">View My Earnings</a>' +
+                        '</div>';
+                    return;
+                }
+
+                let html = '';
+
+                // Admin GCash info
+                if (adminRes.success && adminRes.admin) {
+                    const admin = adminRes.admin;
+                    html += '<div class="pc-admin-info">';
+                    html += '<div class="admin-label">Send Commission Payment To</div>';
+                    html += '<div class="admin-name">👤 ' + escHtml(admin.name) + ' (Admin)</div>';
+
+                    if (admin.gcash_number) {
+                        html += '<div class="pc-gcash-number">' + escHtml(admin.gcash_number) + '</div>';
+                    }
+
+                    if (admin.gcash_qr) {
+                        const apiBase = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL.replace('/api', '') : 'http://localhost:5000';
+                        html += '<div class="pc-qr-container">';
+                        html += '<p style="font-size:.78rem;color:#92400e;margin:8px 0 4px;">Scan this QR code in GCash:</p>';
+                        html += '<img src="' + apiBase + admin.gcash_qr + '" alt="Admin GCash QR Code">';
+                        html += '</div>';
+                    }
+
+                    if (!admin.gcash_number && !admin.gcash_qr) {
+                        html += '<p style="color:#92400e;font-size:.85rem;">Admin has not provided GCash details yet.</p>';
+                    }
+
+                    html += '</div>';
+                } else {
+                    html += '<div class="pc-no-info">';
+                    html += '⚠️ The admin has not set up their GCash payment info yet. Please try again later.';
+                    html += '</div>';
+                }
+
+                // Commission breakdown
+                html += '<div class="pc-breakdown">';
+                html += '<h4>📊 Commission Breakdown (3% of sales)</h4>';
+                html += '<div class="pc-items">';
+                pendingCommissions.forEach(c => {
+                    html += '<div class="pc-item">';
+                    html += '<span class="order-ref">Order ' + escHtml(c.order_number || '#' + c.order_id) + '</span>';
+                    html += '<span>';
+                    html += '<span style="color:var(--gray-400);font-size:.75rem;">Sale: ₱' + parseFloat(c.order_total).toFixed(2) + ' × 3% = </span>';
+                    html += '<span class="comm-amount">₱' + parseFloat(c.commission_amount).toFixed(2) + '</span>';
+                    html += '</span>';
+                    html += '</div>';
+                });
+                html += '</div>';
+                html += '<div class="pc-breakdown-row total">';
+                html += '<span>Total Commission to Pay</span>';
+                html += '<span>₱' + totalPending.toFixed(2) + '</span>';
+                html += '</div>';
+                html += '</div>';
+
+                // Steps
+                html += '<div class="pc-steps">';
+                html += '<div class="pc-step"><span class="num">1</span><span>Open your GCash app and send <strong>₱' + totalPending.toFixed(2) + '</strong> to the admin using the info above.</span></div>';
+                html += '<div class="pc-step"><span class="num">2</span><span>After the payment is completed, copy the <strong>GCash Reference Number</strong> from your transaction receipt.</span></div>';
+                html += '<div class="pc-step"><span class="num">3</span><span>Paste the reference number below and submit. The admin will verify your commission payment.</span></div>';
+                html += '</div>';
+
+                // Reference form
+                html += '<div class="pc-ref-form">';
+                html += '<div id="refAlert" class="pc-alert"></div>';
+                html += '<label>GCash Reference Number</label>';
+                html += '<input type="text" id="gcashRefInput" placeholder="e.g. 1234 5678 9012" maxlength="50">';
+                html += '<div class="hint">Enter the reference number from your GCash transaction</div>';
+                html += '<button class="pc-btn pc-btn-primary" id="submitBtn" onclick="submitCommissionRef()">Submit Commission Payment</button>';
+                html += '</div>';
+
+                document.getElementById('mainBody').innerHTML = html;
+
+            } catch (e) {
+                document.getElementById('mainBody').innerHTML =
+                    '<div style="text-align:center;padding:40px 20px;">' +
+                    '<div style="font-size:3rem;margin-bottom:12px;">⚠️</div>' +
+                    '<p style="color:var(--gray-500);">' + escHtml(e.message) + '</p>' +
+                    '<a href="my-earnings.html" class="btn btn-primary" style="margin-top:16px;display:inline-block;text-decoration:none;">Back to Earnings</a>' +
+                    '</div>';
+            }
+        }
+
+        async function submitCommissionRef() {
+            const ref = document.getElementById('gcashRefInput').value.trim();
+            if (!ref) { showRefAlert('Please enter your GCash reference number.'); return; }
+            if (ref.length < 4) { showRefAlert('Reference number seems too short.'); return; }
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Submitting...';
+            btn.disabled = true;
+
+            try {
+                const data = await api.post('/payments/commission/submit-reference', {
+                    commission_ids: selectedIds,
+                    gcash_reference: ref
+                });
+
+                if (data.success) {
+                    showSuccess(ref, data.total_paid);
+                } else {
+                    showRefAlert(data.message || 'Failed to submit reference');
+                    btn.textContent = 'Submit Commission Payment';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                showRefAlert(e.message || 'Error submitting reference');
+                btn.textContent = 'Submit Commission Payment';
+                btn.disabled = false;
+            }
+        }
+
+        function showRefAlert(msg) {
+            const el = document.getElementById('refAlert');
+            if (el) { el.className = 'pc-alert danger'; el.textContent = msg; }
+        }
+
+        function showSuccess(ref, totalPaid) {
+            document.getElementById('mainBody').innerHTML =
+                '<div class="pc-success">' +
+                    '<div class="icon">✅</div>' +
+                    '<h2>Commission Payment Submitted!</h2>' +
+                    '<p>Your GCash reference has been recorded. Total commission paid: <strong>₱' + (totalPaid || 0).toFixed(2) + '</strong></p>' +
+                    '<div class="ref-display">' + escHtml(ref) + '</div>' +
+                    '<p style="font-size:.8rem;color:var(--gray-400);margin-top:12px;">The admin will verify your payment. Your commission status will be updated to settled.</p>' +
+                    '<a href="my-earnings.html" class="btn btn-primary" style="margin-top:16px;display:inline-block;text-decoration:none;">Back to My Earnings</a>' +
+                '</div>';
+            document.getElementById('totalAmount').textContent = '₱0.00';
+            document.getElementById('commissionCount').textContent = 'All paid!';
+        }
+
+        function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

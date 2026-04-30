@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        if (typeof window !== 'undefined' && !window.logout) {
+            window.logout = function() {
+                try { if (typeof api !== 'undefined' && api.clearAuth) api.clearAuth(); else { localStorage.removeItem('aquatrack_token'); localStorage.removeItem('aquatrack_user'); } } catch(e){}
+                try { window.location.href = 'login.html'; } catch(e){}
+            };
+        }
+    </script>
+    </head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+        <div class="container" style="padding-top:20px;">
+            <div class="dashboard-hero">
+                <h1 id="welcomeMessage">Welcome Back!</h1>
+                <p id="userRole"></p>
+            </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl);">
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">🐟</div>
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">📦</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">💰</div>
+                    <div class="stat-value" id="totalRevenue">₱0</div>
+                    <div class="stat-label">My Commission (3%)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: var(--space-md);">Quick Actions</h3>
+                <div class="quick-actions">
+                    <a href="admin-users.html" class="quick-action"><span class="quick-action-icon">👥</span> Manage Users</a>
+                    <a href="admin-products.html" class="quick-action"><span class="quick-action-icon">🐟</span> Manage Products</a>
+                    <a href="admin-orders.html" class="quick-action"><span class="quick-action-icon">📋</span> Transactions</a>
+                    <a href="admin-commissions.html" class="quick-action"><span class="quick-action-icon">💰</span> Sales & Commissions</a>
+                    <a href="admin-gcash.html" class="quick-action"><span class="quick-action-icon">💳</span> GCash Settings</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fishermen Dashboard -->
+        <div id="fishermenDashboard" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🐟</div>
+                    <div class="stat-value" id="myProducts">0</div>
+                    <div class="stat-label">My Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📦</div>
+                    <div class="stat-value" id="productsSold">0</div>
+                    <div class="stat-label">Products Sold</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">💰</div>
+                    <div class="stat-value" id="sellerEarnings">₱0</div>
+                    <div class="stat-label">Total Earnings</div>
+                </div>
+            </div>
+
+            <div class="card mb-2">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">My Products</h3>
+                    <a href="add-product.html" class="btn btn-primary btn-sm">+ Add New</a>
+                </div>
+                <div id="myProductsList"></div>
+            </div>
+
+            <div class="card mb-2">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">📦 Customer Orders</h3>
+                    <a href="seller-orders.html" class="btn btn-primary btn-sm">Manage Orders</a>
+                </div>
+                <div id="sellerOrdersList"></div>
+            </div>
+
+            <div class="card">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">💰 My Earnings</h3>
+                    <a href="my-earnings.html" class="btn btn-primary btn-sm">View All</a>
+                </div>
+                <div id="sellerEarningsList"></div>
+            </div>
+
+        </div>
+
+        <!-- Customer Dashboard -->
+        <div id="customerDashboard" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📦</div>
+                    <div class="stat-value" id="myOrders">0</div>
+                    <div class="stat-label">My Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">⏳</div>
+                    <div class="stat-value" id="pendingOrders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">Recent Orders</h3>
+                    <a href="orders.html" class="btn btn-primary btn-sm">View All</a>
+                </div>
+                <div id="myOrdersList"></div>
+            </div>
+
+            <div class="card mt-2">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">Product Requests</h3>
+                    <a href="products.html" class="btn btn-primary btn-sm">Request More</a>
+                </div>
+                <div id="buyerRequestsList"></div>
+            </div>
+        </div>
+
+        <!-- Sub-Admin Dashboard -->
+        <div id="subAdminDashboard" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🎣</div>
+                    <div class="stat-value" id="saFishermen">0</div>
+                    <div class="stat-label">My Fishermen</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">🐟</div>
+                    <div class="stat-value" id="saProducts">0</div>
+                    <div class="stat-label">Their Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">📦</div>
+                    <div class="stat-value" id="saOrders">0</div>
+                    <div class="stat-label">Their Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">💰</div>
+                    <div class="stat-value" id="saCommission">₱0</div>
+                    <div class="stat-label">Commission (3%)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: var(--space-md);">Quick Actions</h3>
+                <div class="quick-actions">
+                    <a href="subadmin-fishermen.html" class="quick-action"><span class="quick-action-icon">🎣</span> My Fishermen</a>
+                    <a href="subadmin-products.html" class="quick-action"><span class="quick-action-icon">🐟</span> Their Products</a>
+                    <a href="subadmin-orders.html" class="quick-action"><span class="quick-action-icon">📋</span> Their Orders</a>
+                    <a href="subadmin-commissions.html" class="quick-action"><span class="quick-action-icon">💰</span> Commissions</a>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="margin: 0;">🎣 Supervised Fishermen</h3>
+                    <a href="subadmin-fishermen.html" class="btn btn-primary btn-sm">View All</a>
+                </div>
+                <div id="saFishermenList"></div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                        <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="products.html">Products</a>
+                        <a href="register.html">Sell on Aquatrack</a>
+                        <a href="login.html">Login</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    © 2026 Aquatrack. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

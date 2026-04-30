@@ -1,0 +1,260 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Aquatrack Admin</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>Users</span></div>
+            <h1>👥 User Management</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl);">
+        <div id="alert-container"></div>
+
+        <!-- Create Sub-Admin Section -->
+        <div class="card" style="margin-bottom: var(--space-lg);">
+            <h3 style="margin-bottom: var(--space-md);">➕ Create Sub-Admin</h3>
+            <form id="createSubAdminForm" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end;">
+                <div class="form-group" style="margin:0;"><label class="form-label">Username</label><input type="text" id="sa_username" class="form-control" required></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Full Name</label><input type="text" id="sa_fullname" class="form-control"></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Email</label><input type="email" id="sa_email" class="form-control" required></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Password</label><input type="password" id="sa_password" class="form-control" required minlength="6"></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Phone</label><input type="tel" id="sa_phone" class="form-control"></div>
+                <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary">Create Sub-Admin</button></div>
+            </form>
+        </div>
+
+        <!-- Assign Fishermen Section -->
+        <div class="card" style="margin-bottom: var(--space-lg);">
+            <h3 style="margin-bottom: var(--space-md);">🔗 Assign Fisherman to Sub-Admin</h3>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+                <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+                    <label class="form-label">Fisherman</label>
+                    <select id="assignFisherman" class="form-control"><option value="">Select fisherman...</option></select>
+                </div>
+                <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+                    <label class="form-label">Sub-Admin Supervisor</label>
+                    <select id="assignSubAdmin" class="form-control"><option value="">Select sub-admin...</option></select>
+                </div>
+                <button class="btn btn-primary" onclick="assignFisherman()">Assign</button>
+                <button class="btn btn-outline" onclick="unassignFisherman()">Unassign</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div id="usersContainer"><div class="spinner"></div></div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'admin') window.location.href = 'dashboard.html';
+
+        let allUsers = [];
+
+        async function loadUsers() {
+            try {
+                const response = await api.get('/admin/users');
+                if (response.success) {
+                    allUsers = response.users;
+                    displayUsers(allUsers);
+                    populateDropdowns(allUsers);
+                } else {
+                    document.getElementById('usersContainer').innerHTML = '<p class="text-center text-gray">Failed to load users</p>';
+                }
+            } catch (error) {
+                document.getElementById('usersContainer').innerHTML = '<p class="text-center text-gray">Error loading users</p>';
+            }
+        }
+
+        function populateDropdowns(users) {
+            const fishSelect = document.getElementById('assignFisherman');
+            const saSelect = document.getElementById('assignSubAdmin');
+            fishSelect.innerHTML = '<option value="">Select fisherman...</option>';
+            saSelect.innerHTML = '<option value="">Select sub-admin...</option>';
+
+            users.filter(u => u.role === 'fishermen').forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.full_name || u.username} ${u.supervisor_name ? '(→ ' + u.supervisor_name + ')' : '(unassigned)'}`;
+                fishSelect.appendChild(opt);
+            });
+
+            users.filter(u => u.role === 'sub_admin').forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = u.full_name || u.username;
+                saSelect.appendChild(opt);
+            });
+        }
+
+        function displayUsers(users) {
+            if (!users || users.length === 0) { document.getElementById('usersContainer').innerHTML = '<p class="text-center text-gray" style="padding: var(--space-xl);">No users found</p>'; return; }
+
+            document.getElementById('usersContainer').innerHTML = `
+                <div class="table-container" style="border: none; box-shadow: none;">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Supervisor</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            ${users.map(u => `
+                                <tr>
+                                    <td>${u.id}</td>
+                                    <td><strong>${u.full_name || u.username}</strong></td>
+                                    <td>${u.email}</td>
+                                    <td>${getRoleBadge(u.role)}</td>
+                                    <td>${u.supervisor_name ? '<span class="badge badge-info">' + u.supervisor_name + '</span>' : '-'}</td>
+                                    <td>${getStatusBadge(u.status)}</td>
+                                    <td>
+                                        <div class="flex gap-1">
+                                            ${u.id !== user.id ? `
+                                            <button onclick="toggleUserStatus(${u.id}, '${u.status}')"
+                                                class="btn btn-sm ${u.status === 'active' ? 'btn-outline' : 'btn-success'}">
+                                                ${u.status === 'active' ? 'Deactivate' : 'Activate'}
+                                            </button>
+                                            <button onclick="deleteUser(${u.id})" class="btn btn-sm btn-danger">Delete</button>
+                                            ` : '<span class="badge badge-secondary">You</span>'}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function getRoleBadge(role) {
+            const b = {
+                'admin': '<span class="badge badge-danger">Admin</span>',
+                'sub_admin': '<span class="badge badge-warning">Sub-Admin</span>',
+                'fishermen': '<span class="badge badge-info">Fishermen</span>',
+                'customer': '<span class="badge badge-primary">Customer</span>'
+            };
+            return b[role] || `<span class="badge badge-secondary">${role}</span>`;
+        }
+
+        // Create sub-admin
+        document.getElementById('createSubAdminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                username: document.getElementById('sa_username').value,
+                email: document.getElementById('sa_email').value,
+                password: document.getElementById('sa_password').value,
+                full_name: document.getElementById('sa_fullname').value,
+                phone: document.getElementById('sa_phone').value
+            };
+            try {
+                const res = await api.post('/admin/sub-admins', data);
+                if (res.success) {
+                    showAlert('Sub-admin created!', 'success');
+                    e.target.reset();
+                    loadUsers();
+                } else {
+                    showAlert(res.message || 'Failed', 'danger');
+                }
+            } catch (err) {
+                showAlert(err.message || 'Error', 'danger');
+            }
+        });
+
+        // Assign fisherman to sub-admin
+        async function assignFisherman() {
+            const fishId = document.getElementById('assignFisherman').value;
+            const saId = document.getElementById('assignSubAdmin').value;
+            if (!fishId || !saId) return showAlert('Select both a fisherman and a sub-admin', 'warning');
+            try {
+                const res = await api.put(`/admin/fishermen/${fishId}/assign`, { supervisor_id: parseInt(saId) });
+                if (res.success) { showAlert('Fisherman assigned!', 'success'); loadUsers(); }
+                else showAlert(res.message || 'Failed', 'danger');
+            } catch (err) { showAlert(err.message || 'Error', 'danger'); }
+        }
+
+        // Unassign fisherman
+        async function unassignFisherman() {
+            const fishId = document.getElementById('assignFisherman').value;
+            if (!fishId) return showAlert('Select a fisherman to unassign', 'warning');
+            try {
+                const res = await api.put(`/admin/fishermen/${fishId}/unassign`, {});
+                if (res.success) { showAlert('Fisherman unassigned!', 'success'); loadUsers(); }
+                else showAlert(res.message || 'Failed', 'danger');
+            } catch (err) { showAlert(err.message || 'Error', 'danger'); }
+        }
+
+        async function toggleUserStatus(userId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            try {
+                const response = await api.put(`/admin/users/${userId}/status`, { status: newStatus });
+                if (response.success) { showAlert(`User ${newStatus === 'active' ? 'activated' : 'deactivated'}!`, 'success'); loadUsers(); }
+                else showAlert(response.message || 'Failed', 'danger');
+            } catch (error) { showAlert(error.message || 'Error', 'danger'); }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Delete this user? This cannot be undone.')) return;
+            try {
+                const response = await api.delete(`/admin/users/${userId}`);
+                if (response.success) { showAlert('User deleted!', 'success'); loadUsers(); }
+                else showAlert(response.message || 'Failed', 'danger');
+            } catch (error) { showAlert(error.message || 'Error', 'danger'); }
+        }
+
+        loadUsers();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,404 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Products Page Specific */
+        .products-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .products-toolbar .search-bar { margin-bottom: 0; flex: 1; min-width: 280px; }
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sort-select {
+            padding: 9px 14px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            font-size: .84rem;
+            font-family: inherit;
+            color: var(--gray-600);
+            background: var(--white);
+            cursor: pointer;
+            outline: none;
+        }
+        .sort-select:focus { border-color: var(--primary); }
+        .category-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .category-pill {
+            padding: 7px 18px;
+            border-radius: var(--radius-full);
+            font-size: .82rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--gray-200);
+            background: var(--white);
+            color: var(--gray-600);
+            transition: all var(--transition-fast);
+            font-family: inherit;
+        }
+        .category-pill:hover { border-color: var(--primary-light); color: var(--primary); }
+        .category-pill.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(99,102,241,.2);
+        }
+        .results-info {
+            font-size: .84rem;
+            color: var(--gray-400);
+            margin-bottom: 16px;
+        }
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+        }
+        .no-results-icon { font-size: 3.5rem; margin-bottom: 16px; opacity: .3; }
+        .no-results h3 { color: var(--gray-600); margin-bottom: 6px; }
+        .no-results p { color: var(--gray-400); font-size: .88rem; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+        <section class="page-banner">
+            <div class="container">
+                <div class="breadcrumb">
+                    <a href="index.html">Home</a> <span>/</span>
+                    <span>Products</span>
+                </div>
+                <h1>All Products</h1>
+                <p>Browse our fresh catches from local Filipino fishermen</p>
+            </div>
+        </section>
+
+    <div class="container" style="padding-bottom: 48px;">
+        <div id="alert-container"></div>
+
+        <!-- Toolbar: Search + Sort -->
+        <div class="products-toolbar">
+            <div class="search-bar">
+                <input type="text" class="form-control" id="searchInput" placeholder="Search for fish, seafood...">
+                <button class="btn btn-primary" onclick="searchProducts()">Search</button>
+            </div>
+            <div class="toolbar-right">
+                <select class="sort-select" id="sortSelect" onchange="sortProducts()">
+                    <option value="default">Sort by: Default</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="name-az">Name: A-Z</option>
+                    <option value="name-za">Name: Z-A</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="category-pills" id="categoryPills">
+            <button class="category-pill active" onclick="filterCategory('all', this)">All</button>
+        </div>
+
+        <!-- Results Info -->
+        <div class="results-info" id="resultsInfo"></div>
+
+        <!-- Products Grid -->
+        <div class="grid-3" id="productsGrid">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="requestModal">
+        <div class="modal-box">
+            <h3>Request Product</h3>
+            <p class="text-gray" id="requestProductName"></p>
+            <div class="form-group">
+                <label class="form-label" for="requestQuantity">Quantity</label>
+                <input type="number" id="requestQuantity" class="form-control" min="1" step="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="requestNote">Note (optional)</label>
+                <textarea id="requestNote" class="form-control" rows="3" placeholder="Add note for seller"></textarea>
+            </div>
+            <div class="modal-btns">
+                <button class="btn btn-ghost" onclick="closeRequestModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitRequest()">Send Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+        const currentUser = api.getUser();
+        const isLoggedIn = !!currentUser;
+        let allProducts = [];
+        let filteredProducts = [];
+        let activeCategory = 'all';
+        let requestProductMap = {};
+        let activeRequestProduct = null;
+
+        async function loadProducts() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchTerm = urlParams.get('search');
+
+                let response;
+                if (searchTerm) {
+                    response = await api.get('/products/search/' + encodeURIComponent(searchTerm));
+                    document.getElementById('searchInput').value = searchTerm;
+                } else {
+                    response = await api.get('/products');
+                }
+
+                if (response.products && response.products.length > 0) {
+                    allProducts = response.products;
+                    buildCategoryPills(allProducts);
+                    filteredProducts = allProducts;
+                    renderProducts(filteredProducts);
+                } else {
+                    allProducts = [];
+                    filteredProducts = [];
+                    renderProducts([]);
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('productsGrid').innerHTML =
+                    '<div class="no-results"><p class="text-danger">Error loading products. Please try again.</p></div>';
+            }
+        }
+
+        function buildCategoryPills(products) {
+            var categories = new Set();
+            products.forEach(function(p) {
+                if (p.category) categories.add(p.category);
+            });
+
+            var html = '<button class="category-pill active" onclick="filterCategory(\'all\', this)">All</button>';
+            categories.forEach(function(cat) {
+                html += '<button class="category-pill" onclick="filterCategory(\'' + cat.replace(/'/g, "\\'") + '\', this)">' + cat + '</button>';
+            });
+            document.getElementById('categoryPills').innerHTML = html;
+        }
+
+        function filterCategory(category, btn) {
+            activeCategory = category;
+
+            // Update active pill
+            document.querySelectorAll('.category-pill').forEach(function(p) { p.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+
+            applyFilters();
+        }
+
+        function sortProducts() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            // Filter by category
+            if (activeCategory === 'all') {
+                filteredProducts = allProducts.slice();
+            } else {
+                filteredProducts = allProducts.filter(function(p) { return p.category === activeCategory; });
+            }
+
+            // Sort
+            var sortVal = document.getElementById('sortSelect').value;
+            if (sortVal === 'price-low') {
+                filteredProducts.sort(function(a, b) { return parseFloat(a.price) - parseFloat(b.price); });
+            } else if (sortVal === 'price-high') {
+                filteredProducts.sort(function(a, b) { return parseFloat(b.price) - parseFloat(a.price); });
+            } else if (sortVal === 'name-az') {
+                filteredProducts.sort(function(a, b) { return a.name.localeCompare(b.name); });
+            } else if (sortVal === 'name-za') {
+                filteredProducts.sort(function(a, b) { return b.name.localeCompare(a.name); });
+            }
+
+            renderProducts(filteredProducts);
+        }
+
+        function renderProducts(products) {
+            var grid = document.getElementById('productsGrid');
+            var info = document.getElementById('resultsInfo');
+
+            requestProductMap = {};
+            products.forEach(function(p) { requestProductMap[p.id] = p; });
+
+            if (products.length === 0) {
+                info.textContent = '';
+                grid.innerHTML = '<div class="no-results">' +
+                    '<div class="no-results-icon">🔍</div>' +
+                    '<h3>No products found</h3>' +
+                    '<p>Try a different search or category filter</p>' +
+                '</div>';
+                return;
+            }
+
+            info.textContent = 'Showing ' + products.length + ' product' + (products.length !== 1 ? 's' : '');
+
+            grid.innerHTML = products.map(function(p) {
+                var imgHtml = p.image
+                    ? '<img src="' + API_BASE_URL.replace('/api', '') + p.image + '" alt="' + p.name + '">'
+                    : '<span style="font-size:3rem;color:var(--gray-300)">🐟</span>';
+
+                var requestBtn = '';
+                if (isLoggedIn && p.status === 'available' && parseFloat(p.quantity) > 0) {
+                    requestBtn = '<button class="btn btn-outline btn-sm btn-block" onclick="openRequestModal(' + p.id + ')">Request</button>';
+                }
+
+                return '<div class="product-card">' +
+                    '<div class="product-image" onclick="location.href=\'product-details.html?id=' + p.id + '\'">' + imgHtml + '</div>' +
+                    '<div class="product-content">' +
+                        '<h3 onclick="location.href=\'product-details.html?id=' + p.id + '\'">' + p.name + '</h3>' +
+                        '<div class="product-price">\u20B1' + parseFloat(p.price).toFixed(2) + '</div>' +
+                        '<div class="product-info">' +
+                            '<span>\uD83D\uDCE6 ' + p.quantity + ' ' + p.unit + '</span>' +
+                            '<span>\uD83D\uDCCD ' + (p.location || 'N/A') + '</span>' +
+                        '</div>' +
+                        '<div class="product-meta">' +
+                            '<span class="badge badge-success">' + p.status + '</span>' +
+                            (p.category ? '<span class="badge badge-primary">' + p.category + '</span>' : '') +
+                        '</div>' +
+                        '<div class="product-actions">' +
+                            '<a href="product-details.html?id=' + p.id + '" class="btn btn-primary btn-sm btn-block">View Details</a>' +
+                            requestBtn +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function openRequestModal(productId) {
+            if (!isLoggedIn) {
+                showAlert('Please log in to request a product.', 'warning');
+                window.location.href = 'login.html';
+                return;
+            }
+            activeRequestProduct = requestProductMap[productId] || null;
+            if (!activeRequestProduct) return;
+            document.getElementById('requestProductName').textContent = activeRequestProduct.name || 'Product';
+            var qtyInput = document.getElementById('requestQuantity');
+            qtyInput.value = 1;
+            qtyInput.max = activeRequestProduct.quantity || 1;
+            document.getElementById('requestNote').value = '';
+            document.getElementById('requestModal').classList.add('show');
+        }
+
+        function closeRequestModal() {
+            activeRequestProduct = null;
+            document.getElementById('requestModal').classList.remove('show');
+        }
+
+        async function submitRequest() {
+            if (!activeRequestProduct) return;
+            var qty = parseFloat(document.getElementById('requestQuantity').value);
+            var note = document.getElementById('requestNote').value.trim();
+
+            if (!Number.isFinite(qty) || qty <= 0) {
+                showAlert('Enter a valid quantity.', 'danger');
+                return;
+            }
+
+            try {
+                const data = await api.post('/product-requests', {
+                    product_id: activeRequestProduct.id,
+                    quantity: qty,
+                    note: note
+                });
+                if (!data.success) throw new Error(data.message || 'Request failed');
+                showAlert('Request sent to seller!', 'success');
+                closeRequestModal();
+            } catch (e) {
+                showAlert(e.message || 'Failed to send request', 'danger');
+            }
+        }
+
+        document.getElementById('requestModal').addEventListener('click', function(e) {
+            if (e.target === this) closeRequestModal();
+        });
+
+        function searchProducts() {
+            var term = document.getElementById('searchInput').value;
+            if (term) {
+                window.location.href = 'products.html?search=' + encodeURIComponent(term);
+            } else {
+                window.location.href = 'products.html';
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchProducts();
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>

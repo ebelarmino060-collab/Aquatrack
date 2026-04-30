@@ -1,0 +1,402 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="my-products.html">My Products</a> <span>/</span> <span>Add</span></div>
+            <h1>+ Add New Product</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl); max-width: 800px;">
+        <div id="alert-container"></div>
+
+        <div class="card">
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="name" class="form-label">Product Name *</label>
+                    <input type="text" id="name" class="form-control" placeholder="e.g., Fresh Tuna" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category" class="form-label">Category</label>
+                    <select id="category" class="form-control">
+                        <option value="">Select category</option>
+                        <option value="Tuna">Tuna</option>
+                        <option value="Salmon">Salmon</option>
+                        <option value="Tilapia">Tilapia</option>
+                        <option value="Bangus">Bangus (Milkfish)</option>
+                        <option value="Lapu-Lapu">Lapu-Lapu (Grouper)</option>
+                        <option value="Shrimp">Shrimp</option>
+                        <option value="Crab">Crab</option>
+                        <option value="Squid">Squid</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" class="form-control" rows="4" placeholder="Describe your catch..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Product Image *</label>
+                    <div id="imageUploadArea" style="border:2px dashed var(--gray-300);border-radius:var(--radius-md);padding:24px;text-align:center;cursor:pointer;transition:all .2s;" onclick="document.getElementById('imageInput').click()">
+                        <div id="imagePreview" style="display:none;margin-bottom:12px;">
+                            <img id="previewImg" src="" alt="Preview" style="max-width:100%;max-height:250px;border-radius:var(--radius-sm);object-fit:contain;">
+                        </div>
+                        <div id="uploadPrompt">
+                            <div style="font-size:2.5rem;opacity:.5;margin-bottom:8px;">📷</div>
+                            <p style="margin:0;font-weight:600;color:var(--gray-600);">Click to upload product image</p>
+                            <p style="margin:4px 0 0;font-size:.78rem;color:var(--gray-400);">JPG, PNG, or WebP — max 5MB</p>
+                        </div>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" onchange="handleImageSelect(event)">
+                    <input type="hidden" id="productImage" value="">
+                    <div id="uploadStatus" style="display:none;margin-top:8px;font-size:.82rem;"></div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label for="price" class="form-label">Price per Unit (₱) *</label>
+                        <input type="number" id="price" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+                        <div id="dtiPriceHint" style="display:none; margin-top:6px; padding:10px 14px; background:var(--primary-50); border:1px solid var(--primary-100); border-radius:var(--radius-sm); font-size:.82rem; color:var(--gray-600);">
+                            <strong style="color:var(--primary);">📋 DTI Reference Price:</strong>
+                            <span id="dtiPriceRange"></span>
+                            <br><span id="dtiSuggested" style="font-weight:600;"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity" class="form-label">Quantity *</label>
+                        <input type="number" id="quantity" class="form-control" step="0.1" min="0" placeholder="0" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label for="unit" class="form-label">Unit *</label>
+                        <select id="unit" class="form-control" required>
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="lbs">Pounds (lbs)</option>
+                            <option value="pcs">Pieces (pcs)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="catch_date" class="form-label">Catch Date</label>
+                        <input type="date" id="catch_date" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Fishing Location</label>
+                    <div class="grid grid-2" style="margin-bottom:8px;">
+                        <select id="loc_region" class="form-control" onchange="loadProvinces()"><option value="">Select Region</option></select>
+                        <select id="loc_province" class="form-control" onchange="loadCities()" disabled><option value="">Select Province</option></select>
+                    </div>
+                    <div class="grid grid-2" style="margin-bottom:8px;">
+                        <select id="loc_city" class="form-control" onchange="loadBarangays()" disabled><option value="">Select City/Municipality</option></select>
+                        <select id="loc_barangay" class="form-control" disabled><option value="">Select Barangay</option></select>
+                    </div>
+                    <input type="text" id="loc_street" class="form-control" placeholder="Street, Coast, or Fishing Area (e.g., Manila Bay Pier 3)">
+                    <input type="hidden" id="location">
+                </div>
+
+                <div class="flex gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Add Product</button>
+                    <button type="button" class="btn btn-ghost btn-lg" onclick="window.history.back()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+
+        const user = api.getUser();
+        if (!user || user.role !== 'fishermen') window.location.href = 'dashboard.html';
+
+        document.getElementById('catch_date').max = new Date().toISOString().split('T')[0];
+
+        // ---- Image Upload ----
+        async function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+                document.getElementById('uploadPrompt').innerHTML = '<p style="margin:0;font-size:.82rem;color:var(--gray-500);">Click to change image</p>';
+            };
+            reader.readAsDataURL(file);
+
+            // Upload
+            const statusEl = document.getElementById('uploadStatus');
+            statusEl.style.display = 'block';
+            statusEl.innerHTML = '<span style="color:var(--primary);">⏳ Uploading image...</span>';
+            document.getElementById('imageUploadArea').style.borderColor = 'var(--primary)';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+                const res = await api.upload('/products/upload-image', formData);
+                if (res.success) {
+                    document.getElementById('productImage').value = res.image;
+                    statusEl.innerHTML = '<span style="color:var(--success);">✓ Image uploaded successfully</span>';
+                    document.getElementById('imageUploadArea').style.borderColor = 'var(--success)';
+                } else {
+                    statusEl.innerHTML = '<span style="color:var(--danger);">✗ ' + (res.message || 'Upload failed') + '</span>';
+                    document.getElementById('imageUploadArea').style.borderColor = 'var(--danger)';
+                }
+            } catch (err) {
+                statusEl.innerHTML = '<span style="color:var(--danger);">✗ ' + (err.message || 'Upload failed') + '</span>';
+                document.getElementById('imageUploadArea').style.borderColor = 'var(--danger)';
+            }
+        }
+
+        // ---- DTI Price Reference ----
+        let dtiPrices = [];
+        async function loadDtiPrices() {
+            try {
+                const res = await api.get('/dti-prices');
+                if (res.success) dtiPrices = res.prices;
+            } catch (e) { console.warn('Could not load DTI prices'); }
+        }
+        loadDtiPrices();
+
+        document.getElementById('category').addEventListener('change', function() {
+            const cat = this.value;
+            const hint = document.getElementById('dtiPriceHint');
+            if (!cat || dtiPrices.length === 0) { hint.style.display = 'none'; return; }
+
+            // Find matching DTI prices
+            const matches = dtiPrices.filter(p => p.category === cat);
+            if (matches.length === 0) {
+                // Try fuzzy match by name
+                const nameMatch = dtiPrices.filter(p => p.fish_name.toLowerCase().includes(cat.toLowerCase()));
+                if (nameMatch.length > 0) {
+                    showDtiHint(nameMatch);
+                } else {
+                    hint.style.display = 'none';
+                }
+            } else {
+                showDtiHint(matches);
+            }
+        });
+
+        function showDtiHint(matches) {
+            const hint = document.getElementById('dtiPriceHint');
+            const minP = Math.min(...matches.map(m => parseFloat(m.min_price)));
+            const maxP = Math.max(...matches.map(m => parseFloat(m.max_price)));
+            const avgSuggested = matches.reduce((s, m) => s + parseFloat(m.suggested_price), 0) / matches.length;
+
+            document.getElementById('dtiPriceRange').textContent = ` ₱${minP.toFixed(2)} - ₱${maxP.toFixed(2)} per kg`;
+            document.getElementById('dtiSuggested').textContent = `Suggested: ₱${avgSuggested.toFixed(2)}/kg`;
+            hint.style.display = 'block';
+        }
+
+        // ---- Location Cascading Dropdowns ----
+        async function loadRegions() {
+            try {
+                const res = await api.get('/locations/regions');
+                if (res.success) {
+                    const sel = document.getElementById('loc_region');
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
+                        const opt = document.createElement('option');
+                        opt.value = r.code;
+                        opt.textContent = r.name;
+                        sel.appendChild(opt);
+                    });
+                }
+            } catch (e) { console.warn('Could not load regions'); }
+        }
+        loadRegions();
+
+        async function loadProvinces() {
+            const code = document.getElementById('loc_region').value;
+            const sel = document.getElementById('loc_province');
+            sel.innerHTML = '<option value="">Loading...</option>';
+            sel.disabled = true;
+            document.getElementById('loc_city').innerHTML = '<option value="">Select City/Municipality</option>';
+            document.getElementById('loc_city').disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Select Barangay</option>';
+            document.getElementById('loc_barangay').disabled = true;
+
+            if (!code) { sel.innerHTML = '<option value="">Select Province</option>'; return; }
+            try {
+                const res = await api.get(`/locations/regions/${code}/provinces`);
+                sel.innerHTML = '<option value="">Select Province</option>';
+                if (res.success) {
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.code;
+                        opt.textContent = p.name;
+                        sel.appendChild(opt);
+                    });
+                    sel.disabled = false;
+                }
+            } catch (e) { sel.innerHTML = '<option value="">Error loading</option>'; }
+        }
+
+        async function loadCities() {
+            const code = document.getElementById('loc_province').value;
+            const sel = document.getElementById('loc_city');
+            sel.innerHTML = '<option value="">Loading...</option>';
+            sel.disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Select Barangay</option>';
+            document.getElementById('loc_barangay').disabled = true;
+
+            if (!code) { sel.innerHTML = '<option value="">Select City/Municipality</option>'; return; }
+            try {
+                const res = await api.get(`/locations/provinces/${code}/cities-municipalities`);
+                sel.innerHTML = '<option value="">Select City/Municipality</option>';
+                if (res.success) {
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.code;
+                        opt.textContent = c.name;
+                        sel.appendChild(opt);
+                    });
+                    sel.disabled = false;
+                }
+            } catch (e) { sel.innerHTML = '<option value="">Error loading</option>'; }
+        }
+
+        async function loadBarangays() {
+            const code = document.getElementById('loc_city').value;
+            const sel = document.getElementById('loc_barangay');
+            sel.innerHTML = '<option value="">Loading...</option>';
+            sel.disabled = true;
+
+            if (!code) { sel.innerHTML = '<option value="">Select Barangay</option>'; return; }
+            try {
+                const res = await api.get(`/locations/cities-municipalities/${code}/barangays`);
+                sel.innerHTML = '<option value="">Select Barangay</option>';
+                if (res.success) {
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(b => {
+                        const opt = document.createElement('option');
+                        opt.value = b.code;
+                        opt.textContent = b.name;
+                        sel.appendChild(opt);
+                    });
+                    sel.disabled = false;
+                }
+            } catch (e) { sel.innerHTML = '<option value="">Error loading</option>'; }
+        }
+
+        function buildLocationString() {
+            const parts = [];
+            const street = document.getElementById('loc_street').value.trim();
+            const brgy = document.getElementById('loc_barangay');
+            const city = document.getElementById('loc_city');
+            const prov = document.getElementById('loc_province');
+            const reg = document.getElementById('loc_region');
+
+            if (street) parts.push(street);
+            if (brgy.value && brgy.selectedOptions[0]) parts.push(brgy.selectedOptions[0].textContent);
+            if (city.value && city.selectedOptions[0]) parts.push(city.selectedOptions[0].textContent);
+            if (prov.value && prov.selectedOptions[0]) parts.push(prov.selectedOptions[0].textContent);
+            if (reg.value && reg.selectedOptions[0]) parts.push(reg.selectedOptions[0].textContent);
+
+            return parts.join(', ');
+        }
+
+        // ---- Form Submit ----
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const imageVal = document.getElementById('productImage').value;
+            if (!imageVal) {
+                showAlert('Please upload a product image', 'warning');
+                return;
+            }
+
+            const locationStr = buildLocationString();
+            const productData = {
+                name: document.getElementById('name').value,
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value,
+                price: parseFloat(document.getElementById('price').value),
+                quantity: parseFloat(document.getElementById('quantity').value),
+                unit: document.getElementById('unit').value,
+                catch_date: document.getElementById('catch_date').value || null,
+                location: locationStr,
+                image: imageVal
+            };
+            try {
+                const response = await api.post('/products', productData);
+                if (response.success) {
+                    showAlert('Product added successfully!', 'success');
+                    setTimeout(() => { window.location.href = 'my-products.html'; }, 1500);
+                } else {
+                    showAlert(response.message || 'Failed to add product', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Error adding product', 'danger');
+            }
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+</body>
+</html>

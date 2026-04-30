@@ -1,0 +1,350 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Aquatrack Admin</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .s-page { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
+
+        .s-header { display: flex; align-items: center; justify-content: space-between;
+                     padding: 20px 0 12px; }
+        .s-header h1 { font-size: 1.3rem; font-weight: 700; color: var(--gray-900); }
+        .s-header .lock-badge { font-size: .7rem; background: #e0e7ff; color: #3730a3;
+                                 padding: 3px 10px; border-radius: var(--radius-full); font-weight: 600; }
+
+        /* -- Tabs -- */
+        .s-tabs { position: sticky; top: 60px; z-index: 90; background: var(--white);
+                   display: flex; border-bottom: 2px solid var(--gray-200); margin-bottom: 16px; }
+        .s-tab { flex: 1; text-align: center; padding: 14px 8px; cursor: pointer;
+                 font-size: .85rem; font-weight: 600; color: var(--gray-500); border-bottom: 3px solid transparent;
+                 transition: var(--transition-fast); position: relative; }
+        .s-tab:hover { color: var(--primary); }
+        .s-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .s-tab .badge { display: inline-block; background: var(--danger); color: var(--white);
+                        font-size: .65rem; padding: 1px 6px; border-radius: var(--radius-full);
+                        position: absolute; top: 6px; margin-left: 2px; }
+
+        /* -- Search -- */
+        .s-search { background: var(--white); padding: 12px 16px; border-radius: var(--radius-sm);
+                     margin-bottom: 12px; box-shadow: var(--shadow-sm); display: flex; gap: 10px; align-items: center; }
+        .s-search input { flex: 1; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                          padding: 9px 14px; font-size: .85rem; outline: none; font-family: inherit;
+                          transition: var(--transition-fast); }
+        .s-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+
+        /* -- Stats Bar -- */
+        .s-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+                    gap: 10px; margin-bottom: 16px; }
+        .s-stat { background: var(--white); border-radius: var(--radius-md); padding: 14px 16px; text-align: center;
+                  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); }
+        .s-stat .num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .s-stat .lbl { font-size: .75rem; color: var(--gray-400); margin-top: 2px; }
+
+        /* -- Transaction Card -- */
+        .s-order-card { background: var(--white); border-radius: var(--radius-md); margin-bottom: 12px;
+                        box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow: hidden; }
+        .s-order-header { display: flex; align-items: center; justify-content: space-between;
+                          padding: 12px 16px; border-bottom: 1px dashed var(--gray-200); }
+        .s-order-header .buyer { font-weight: 600; font-size: .9rem; color: var(--gray-800); }
+        .s-order-header .oid { font-size: .75rem; color: var(--gray-400); }
+        .s-order-header .status-label { font-size: .7rem; font-weight: 700; text-transform: uppercase;
+                                         padding: 3px 10px; border-radius: var(--radius-full); letter-spacing: .5px; }
+        .sl-pending   { background: #fef3c7; color: #92400e; }
+        .sl-processing { background: #e0e7ff; color: #3730a3; }
+        .sl-shipped   { background: #e0e7ff; color: #3730a3; }
+        .sl-delivered  { background: #dcfce7; color: #065f46; }
+        .sl-cancelled  { background: #fee2e2; color: #991b1b; }
+
+        .pay-badge { font-size: .65rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full);
+                     margin-left: 8px; text-transform: uppercase; }
+        .pay-paid   { background: #dcfce7; color: #065f46; }
+        .pay-unpaid { background: #fee2e2; color: #991b1b; }
+        .pay-failed { background: #fecaca; color: #7f1d1d; }
+
+        .s-order-body { padding: 12px 16px; }
+        .s-product-row { display: flex; align-items: center; gap: 12px; padding: 6px 0;
+                         border-bottom: 1px solid var(--gray-100); }
+        .s-product-row:last-child { border-bottom: none; }
+        .s-product-row .fish-icon { width: 48px; height: 48px; background: var(--primary-50);
+                                     border-radius: var(--radius-sm); display: flex; align-items: center;
+                                     justify-content: center; font-size: 1.5rem; flex-shrink: 0; overflow: hidden; }
+        .s-product-row .fish-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .s-product-row .pname { font-size: .85rem; font-weight: 500; color: var(--gray-800); }
+        .s-product-row .pdetail { font-size: .75rem; color: var(--gray-400); }
+        .s-product-row .pprice { margin-left: auto; font-weight: 600; color: var(--primary); white-space: nowrap; }
+        .s-product-row .seller-tag { font-size: .68rem; color: var(--primary); background: var(--primary-50);
+                                      padding: 1px 6px; border-radius: var(--radius-full); margin-left: 6px; }
+
+        .s-order-footer { display: flex; align-items: center; justify-content: space-between;
+                          padding: 10px 16px; border-top: 1px dashed var(--gray-200); background: var(--gray-50); }
+        .s-order-footer .info { font-size: .75rem; color: var(--gray-400); }
+        .s-order-footer .total { font-size: 1rem; font-weight: 700; color: var(--primary); }
+
+        .s-empty { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+        .s-empty .icon { font-size: 3rem; margin-bottom: 12px; }
+        .s-date { font-size: .72rem; color: var(--gray-400); }
+
+        .s-order-meta { display: flex; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--gray-200);
+                        background: var(--gray-50); font-size: .75rem; color: var(--gray-400); flex-wrap: wrap; }
+        .s-order-meta span { display: flex; align-items: center; gap: 4px; }
+
+        .s-select { padding: 7px 12px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                    font-size: .78rem; outline: none; cursor: pointer; font-family: inherit;
+                    transition: var(--transition-fast); }
+        .s-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .s-btn { padding: 7px 16px; border: none; border-radius: var(--radius-sm); font-size: .8rem;
+                 font-weight: 600; cursor: pointer; transition: var(--transition-fast); font-family: inherit; }
+        .s-btn-outline { background: transparent; border: 1.5px solid var(--gray-200); color: var(--gray-600); }
+        .s-btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="s-page">
+        <div class="s-header">
+            <h1>📋 All Transactions</h1>
+            <span class="lock-badge">🔒 View Only</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="s-tabs" id="orderTabs">
+            <div class="s-tab active" data-filter="all">All <span class="badge" id="cnt-all"></span></div>
+            <div class="s-tab" data-filter="pending">Pending <span class="badge" id="cnt-pending"></span></div>
+            <div class="s-tab" data-filter="processing">Processing <span class="badge" id="cnt-processing"></span></div>
+            <div class="s-tab" data-filter="shipped">Shipped <span class="badge" id="cnt-shipped"></span></div>
+            <div class="s-tab" data-filter="delivered">Delivered <span class="badge" id="cnt-delivered"></span></div>
+            <div class="s-tab" data-filter="cancelled">Cancelled <span class="badge" id="cnt-cancelled"></span></div>
+        </div>
+
+        <!-- Search -->
+        <div class="s-search">
+            <input type="text" id="searchInput" placeholder="Search by order ID, customer name, or product...">
+            <input type="date" id="dateFrom" class="s-select" title="From date">
+            <input type="date" id="dateTo" class="s-select" title="To date">
+            <button class="s-btn s-btn-outline" onclick="clearDateFilter()">Clear Dates</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="s-stats" id="statsBar"></div>
+
+        <!-- Orders -->
+        <div id="ordersContainer"></div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+
+        const token = api.getToken();
+        const user = api.getUser();
+        let allOrders = [];
+        let currentFilter = 'all';
+
+        if (!token || !user || user.role !== 'admin') { window.location.href = 'login.html'; }
+
+        function getDefaultDateFrom() {
+            const d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function initDateFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+        }
+        function clearDateFilter() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            renderOrders();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateFilters();
+            fetchOrders();
+            document.getElementById('searchInput').addEventListener('input', renderOrders);
+            document.getElementById('dateFrom').addEventListener('change', renderOrders);
+            document.getElementById('dateTo').addEventListener('change', renderOrders);
+            document.querySelectorAll('.s-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.filter;
+                    renderOrders();
+                });
+            });
+        });
+
+        async function fetchOrders() {
+            try {
+                const data = await api.get('/admin/orders');
+                if (!data.success) throw new Error(data.message || 'Failed to load');
+                allOrders = data.orders || data || [];
+                renderStats();
+                renderOrders();
+            } catch (e) {
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">🐟</div><p>' + e.message + '</p></div>';
+            }
+        }
+
+        function renderStats() {
+            const total = allOrders.reduce((s,o) => s + parseFloat(o.total_amount||0), 0);
+            const stats = [
+                { lbl: 'Total Orders', num: allOrders.length, color: '#6366f1' },
+                { lbl: 'Pending', num: allOrders.filter(o=>o.status==='pending').length, color: '#eab308' },
+                { lbl: 'Processing', num: allOrders.filter(o=>o.status==='processing').length, color: '#6366f1' },
+                { lbl: 'Shipped', num: allOrders.filter(o=>o.status==='shipped').length, color: '#8b5cf6' },
+                { lbl: 'Delivered', num: allOrders.filter(o=>o.status==='delivered').length, color: '#22c55e' },
+                { lbl: 'Total Sales', num: '₱' + total.toFixed(2), color: '#6366f1', noNum: true }
+            ];
+            document.getElementById('statsBar').innerHTML = stats.map(s =>
+                '<div class="s-stat"><div class="num" style="color:'+s.color+'">'+s.num+'</div><div class="lbl">'+s.lbl+'</div></div>'
+            ).join('');
+
+            const set = (id, n) => { const el = document.getElementById(id); if(el) el.textContent = n||''; };
+            set('cnt-all', allOrders.length);
+            set('cnt-pending', allOrders.filter(o=>o.status==='pending').length || '');
+            set('cnt-processing', allOrders.filter(o=>o.status==='processing').length || '');
+            set('cnt-shipped', allOrders.filter(o=>o.status==='shipped').length || '');
+            set('cnt-delivered', allOrders.filter(o=>o.status==='delivered').length || '');
+            set('cnt-cancelled', allOrders.filter(o=>o.status==='cancelled').length || '');
+        }
+
+        function filterOrders() {
+            let list = [...allOrders];
+            if (currentFilter !== 'all') list = list.filter(o => o.status === currentFilter);
+
+            // Date range filter
+            const fromVal = document.getElementById('dateFrom').value;
+            const toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                const from = new Date(fromVal); from.setHours(0,0,0,0);
+                list = list.filter(o => new Date(o.created_at) >= from);
+            }
+            if (toVal) {
+                const to = new Date(toVal); to.setHours(23,59,59,999);
+                list = list.filter(o => new Date(o.created_at) <= to);
+            }
+
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (q) {
+                list = list.filter(o =>
+                    ('#'+o.id).includes(q) ||
+                    (o.customer_name||o.user_name||'').toLowerCase().includes(q) ||
+                    (o.items||[]).some(i => (i.name||i.product_name||'').toLowerCase().includes(q))
+                );
+            }
+            return list;
+        }
+
+        function renderOrders() {
+            const list = filterOrders();
+            if (!list.length) {
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="s-empty"><div class="icon">📦</div><p>No transactions found</p></div>';
+                return;
+            }
+            document.getElementById('ordersContainer').innerHTML = list.map(o => {
+                const statusCls = 'sl-' + o.status;
+                const payCls = o.payment_status === 'paid' ? 'pay-paid' : (o.payment_status === 'failed' ? 'pay-failed' : 'pay-unpaid');
+                const payLabel = o.payment_status === 'paid' ? 'PAID' : (o.payment_status === 'failed' ? 'FAILED' : 'UNPAID');
+                const items = o.items || [];
+                const total = parseFloat(o.total_amount || items.reduce((s,i)=>s+(parseFloat(i.price)*i.quantity),0));
+                const date = new Date(o.created_at).toLocaleDateString('en-PH', {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+                const custName = o.customer_name || o.user_name || 'Customer #' + (o.user_id||'');
+
+                return '<div class="s-order-card">' +
+                    '<div class="s-order-header">' +
+                        '<div><span class="buyer">'+escHtml(custName)+'</span>' +
+                        ' <span class="oid">#'+o.id+'</span>' +
+                        ' <span class="pay-badge '+payCls+'">'+payLabel+'</span></div>' +
+                        '<div><span class="s-date">'+date+'</span> ' +
+                        '<span class="status-label '+statusCls+'">'+o.status.toUpperCase()+'</span></div>' +
+                    '</div>' +
+                    '<div class="s-order-body">' +
+                        (items.length ? items.map(i =>
+                            '<div class="s-product-row">' +
+                                '<div class="fish-icon">'+(i.image ? '<img src="'+API_BASE_URL.replace('/api','')+i.image+'" alt="'+escHtml(i.name||i.product_name||'Product')+'">' : '🐟')+'</div>' +
+                                '<div><div class="pname">'+escHtml(i.name||i.product_name||'Product')+'</div>' +
+                                '<div class="pdetail">Qty: '+i.quantity+(i.seller_name?' <span class="seller-tag">by '+escHtml(i.seller_name)+'</span>':'')+'</div></div>' +
+                                '<div class="pprice">₱'+(parseFloat(i.price)*i.quantity).toFixed(2)+'</div>' +
+                            '</div>'
+                        ).join('') : '<div style="padding:8px 0;color:var(--gray-400);font-size:.85rem;">Order items details available in detail view</div>') +
+                    '</div>' +
+                    '<div class="s-order-footer">' +
+                        '<div class="info">📍 '+escHtml(o.shipping_address||'No address provided')+'</div>' +
+                        '<div class="total">Total: ₱'+total.toFixed(2)+'</div>' +
+                    '</div>' +
+                    '<div class="s-order-meta">' +
+                        '<span>📧 '+(o.customer_email||o.user_email||'N/A')+'</span>' +
+                        '<span>💳 '+(o.payment_method||'N/A').toUpperCase()+'</span>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function escHtml(s) {
+            const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+        }
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+</body>
+</html>

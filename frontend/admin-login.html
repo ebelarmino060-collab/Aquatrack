@@ -1,0 +1,347 @@
+cd backend
+node scripts/create-admin.js<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(160deg, #f3f0ff 0%, #faf5ff 100%);
+        }
+        .auth-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 36px 32px;
+            border: 1px solid var(--gray-200);
+            animation: fadeIn .4s cubic-bezier(.4,0,.2,1);
+        }
+        .admin-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 12px;
+        }
+        .brand { text-align: center; margin-bottom: 24px; }
+        .brand-icon { font-size: 3rem; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; }
+        .brand-name { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -.03em; }
+        .brand-tagline { font-size: .82rem; color: var(--gray-400); margin-top: 4px; }
+        .tabs-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1.5px solid var(--gray-200);
+        }
+        .tab-button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            background: none;
+            color: var(--gray-400);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1.5px;
+        }
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-button:hover {
+            color: var(--gray-600);
+        }
+        .card-heading { font-size: 1.25rem; font-weight: 700; color: var(--gray-900); text-align: center; margin-bottom: 22px; }
+        #alert-container { margin-bottom: 16px; }
+        #alert-container:empty { margin-bottom: 0; }
+        .registration-code-section {
+            background: #f3f0ff;
+            border: 1.5px solid #e9d5ff;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .registration-code-section label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 6px;
+        }
+        .registration-code-section .form-input {
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: 1rem;
+        }
+        .registration-hint {
+            font-size: .75rem;
+            color: var(--gray-400);
+            margin-top: 8px;
+            text-align: center;
+        }
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: .88rem;
+            font-family: inherit;
+            color: var(--gray-800);
+            outline: none;
+            transition: var(--transition-fast);
+            background: var(--white);
+        }
+        .form-input::placeholder { color: var(--gray-400); }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .auth-card .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            margin-top: 8px;
+        }
+        .card-footer { text-align: center; margin-top: 20px; font-size: .85rem; color: var(--gray-400); }
+        .card-footer a { color: var(--primary); font-weight: 600; cursor: pointer; }
+        .card-footer a:hover { text-decoration: underline; }
+        .forgot-password-link {
+            text-align: right;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        .forgot-password-link a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        .forgot-password-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn .3s ease-in; }
+        @media (max-width: 500px) {
+            .auth-card { padding: 28px 20px 24px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="brand">
+            <div style="text-align: center; margin-bottom: 8px;"><span class="admin-badge">🔐 Admin Portal</span></div>
+            <div class="brand-icon"><img src="img/logo.svg" alt="Aquatrack" style="height:36px;width:auto;"></div>
+            <div class="brand-tagline">Administrator Access</div>
+        </div>
+
+        <div class="tabs-container">
+            <button type="button" class="tab-button active" data-tab="login">Log In</button>
+            <button type="button" class="tab-button" data-tab="register">Sign Up</button>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Login Tab -->
+        <div id="login" class="tab-content active">
+            <div class="card-heading">Admin Log In</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="login-email" class="form-label">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required>
+                    <div class="forgot-password-link">
+                        <a href="forgot-password.html">Forgot password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log In</button>
+            </form>
+        </div>
+
+        <!-- Register Tab -->
+        <div id="register" class="tab-content">
+            <div class="card-heading">Create Admin Account</div>
+            <form id="registerForm">
+                <div class="registration-code-section">
+                    <label for="registrationCode">Registration Code</label>
+                    <input type="text" id="registrationCode" class="form-input" placeholder="Enter admin code" required>
+                    <div class="registration-hint">Ask your system administrator for the code</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" class="form-input" placeholder="adminuser" required minlength="3">
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email" class="form-label">Email Address</label>
+                    <input type="email" id="register-email" class="form-input" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">First Name</label>
+                        <input type="text" id="firstName" class="form-input" placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <input type="text" id="lastName" class="form-input" placeholder="Doe">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password" class="form-label">Password</label>
+                    <input type="password" id="register-password" class="form-input" placeholder="At least 6 characters" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Repeat your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Admin Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
+                
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Deactivate all buttons
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Show selected tab and activate button
+                document.getElementById(tabName).classList.add('active');
+                this.classList.add('active');
+                
+                // Clear alerts when switching tabs
+                document.getElementById('alert-container').innerHTML = '';
+            });
+        });
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!email || !password) {
+                showAlert('Please fill all fields', 'danger');
+                return;
+            }
+
+            try {
+                const res = await api.post('/auth/admin/login', { email, password });
+
+                if (res.success) {
+                    // Store token and user
+                    localStorage.setItem('aquatrack_token', res.token);
+                    localStorage.setItem('aquatrack_user', JSON.stringify(res.user));
+                    showAlert('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    showAlert(res.message || 'Login failed', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'An error occurred', 'danger');
+            }
+        });
+
+        // Register form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const registrationCode = document.getElementById('registrationCode').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+            // Validation
+            if (!registrationCode || !username || !email || !password || !confirmPassword) {
+                showAlert('Please fill in all required fields', 'danger');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'danger');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'danger');
+                return;
+            }
+
+            try {
+                const res = await api.post('/auth/admin/register', {
+                    registration_code: registrationCode,
+                    username,
+                    email,
+                    password,
+                    full_name: (firstName + ' ' + lastName).trim() || username
+                });
+
+                if (res.success) {
+                    showAlert('Admin account created successfully! Logging in...', 'success');
+                    setTimeout(() => {
+                        // Switch to login tab and clear form
+                        document.getElementById('registerForm').reset();
+                        document.querySelector('[data-tab="login"]').click();
+                    }, 1500);
+                } else {
+                    showAlert(res.message || 'Registration failed', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'An error occurred', 'danger');
+            }
+        });
+
+        function showAlert(msg, type) {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = '<div class="alert alert-' + type + '"><span>' + msg + '</span></div>';
+            setTimeout(() => { container.innerHTML = ''; }, 5000);
+        }
+    </script>
+</body>
+</html>

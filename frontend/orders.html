@@ -1,0 +1,460 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .o-page { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
+
+        /* ── Tabs ── */
+        .o-tabs { position: sticky; top: 60px; z-index: 90; background: var(--white);
+                   display: flex; border-bottom: 2px solid var(--gray-200); margin-bottom: 16px; }
+        .o-tab { flex: 1; text-align: center; padding: 14px 8px; cursor: pointer;
+                 font-size: .85rem; font-weight: 600; color: var(--gray-500); border-bottom: 3px solid transparent;
+                 transition: var(--transition-fast); position: relative; }
+        .o-tab:hover { color: var(--primary); }
+        .o-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .o-tab .badge { display: inline-block; background: var(--danger); color: var(--white);
+                        font-size: .6rem; padding: 1px 6px; border-radius: var(--radius-full);
+                        position: absolute; top: 6px; margin-left: 2px; }
+
+        /* ── Search ── */
+        .o-search { background: var(--white); padding: 12px 16px; border-radius: var(--radius-sm);
+                     margin-bottom: 12px; box-shadow: var(--shadow-sm); display: flex; gap: 10px; align-items: center; }
+        .o-search input { flex: 1; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                          padding: 9px 14px; font-size: .85rem; outline: none; font-family: inherit;
+                          transition: var(--transition-fast); }
+        .o-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+
+        /* ── Order Card ── */
+        .o-card { background: var(--white); border-radius: var(--radius-md); margin-bottom: 12px;
+                  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow: hidden; }
+        .o-card-header { display: flex; align-items: center; justify-content: space-between;
+                         padding: 12px 16px; border-bottom: 1px dashed var(--gray-200); }
+        .o-card-header .shop-name { font-weight: 600; font-size: .88rem; color: var(--gray-800); }
+        .o-card-header .order-id { font-size: .75rem; color: var(--gray-400); margin-left: 8px; }
+        .o-card-header .status-text { font-size: .78rem; font-weight: 700; text-transform: uppercase;
+                                       letter-spacing: .5px; }
+        .st-pending   { color: var(--warning); }
+        .st-processing { color: var(--primary); }
+        .st-shipped   { color: #8b5cf6; }
+        .st-delivered  { color: var(--success); }
+        .st-cancelled  { color: var(--danger); }
+
+        /* ── Progress Bar ── */
+        .o-progress { padding: 16px 16px 8px; border-bottom: 1px solid var(--gray-100); }
+        .progress-track { display: flex; align-items: center; justify-content: space-between; position: relative; }
+        .progress-track::before { content: ''; position: absolute; top: 14px; left: 30px; right: 30px;
+                                   height: 3px; background: var(--gray-200); z-index: 0; }
+        .progress-step { display: flex; flex-direction: column; align-items: center; z-index: 1;
+                          position: relative; min-width: 60px; }
+        .progress-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--gray-200);
+                        display: flex; align-items: center; justify-content: center;
+                        font-size: .7rem; color: var(--white); font-weight: 700; margin-bottom: 6px;
+                        transition: var(--transition-base); }
+        .progress-dot.done { background: var(--success); }
+        .progress-dot.current { background: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,.15); }
+        .progress-label { font-size: .65rem; color: var(--gray-400); text-align: center; }
+        .progress-label.active { color: var(--gray-800); font-weight: 600; }
+
+        /* ── Product Row ── */
+        .o-card-body { padding: 0; }
+        .o-product { display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+                     border-bottom: 1px solid var(--gray-100); }
+        .o-product:last-child { border-bottom: none; }
+        .o-product-img { width: 76px; height: 76px; background: var(--primary-50); border-radius: var(--radius-sm);
+                          display: flex; align-items: center; justify-content: center;
+                          font-size: 2rem; flex-shrink: 0; border: 1px solid var(--primary-100); overflow: hidden; }
+        .o-product-img img { width: 100%; height: 100%; object-fit: cover; }
+        .o-product-info { flex: 1; min-width: 0; }
+        .o-product-name { font-size: .88rem; font-weight: 500; color: var(--gray-800);
+                           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .o-product-variant { font-size: .75rem; color: var(--gray-400); margin-top: 2px; }
+        .o-product-qty { font-size: .78rem; color: var(--gray-500); margin-top: 4px; }
+        .o-product-price { text-align: right; flex-shrink: 0; }
+        .o-product-price .unit-price { font-size: .75rem; color: var(--gray-400); }
+        .o-product-price .line-total { font-size: .95rem; font-weight: 700; color: var(--primary); }
+
+        /* ── Footer ── */
+        .o-card-footer { display: flex; align-items: center; justify-content: space-between;
+                         padding: 12px 16px; border-top: 1px dashed var(--gray-200); background: var(--gray-50); }
+        .o-card-footer .meta { font-size: .75rem; color: var(--gray-400); }
+        .o-card-footer .meta .pay-badge { font-size: .65rem; font-weight: 600; padding: 2px 8px;
+                                            border-radius: var(--radius-full); margin-left: 6px; text-transform: uppercase; }
+        .pay-paid { background: #dcfce7; color: #065f46; }
+        .pay-unpaid { background: #fef3c7; color: #92400e; }
+        .pay-pending { background: #fef3c7; color: #92400e; }
+        .pay-failed { background: #fee2e2; color: #991b1b; }
+        .o-total-section { text-align: right; }
+        .o-total-section .total-label { font-size: .75rem; color: var(--gray-400); }
+        .o-total-section .total-amount { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+
+        /* ── Actions ── */
+        .o-card-actions { display: flex; align-items: center; justify-content: flex-end;
+                          gap: 8px; padding: 10px 16px; border-top: 1px solid var(--gray-200); background: var(--white); }
+        .o-btn { padding: 8px 20px; border: none; border-radius: var(--radius-sm); font-size: .8rem;
+                 font-weight: 600; cursor: pointer; transition: var(--transition-fast); text-decoration: none;
+                 display: inline-flex; align-items: center; gap: 4px; font-family: inherit; }
+        .o-btn-primary { background: var(--primary); color: var(--white); }
+        .o-btn-primary:hover { background: var(--primary-dark); }
+        .o-btn-danger { background: var(--white); border: 1.5px solid var(--danger); color: var(--danger); }
+        .o-btn-danger:hover { background: #fef2f2; }
+        .o-btn-warning { background: var(--white); border: 1.5px solid var(--warning); color: var(--warning); }
+        .o-btn-warning:hover { background: #fffbeb; }
+        .o-btn-success { background: var(--success); color: var(--white); }
+        .o-btn-success:hover { background: #15803d; }
+        .o-btn-ghost { background: var(--gray-50); color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+        .o-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+        .o-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .o-empty { text-align: center; padding: 60px 20px; }
+        .o-empty .icon { font-size: 4rem; margin-bottom: 12px; opacity: .3; }
+        .o-empty p { color: var(--gray-400); margin-bottom: 16px; }
+        .o-empty a { text-decoration: none; }
+
+        /* ── Alert ── */
+        .o-alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: .85rem;
+                    font-weight: 500; display: none; }
+        .o-alert.success { background: #dcfce7; color: #065f46; display: block; }
+        .o-alert.danger { background: #fee2e2; color: #991b1b; display: block; }
+
+        .gcash-ref-badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: .68rem; font-weight: 600;
+                           padding: 2px 8px; border-radius: var(--radius-full); margin-left: 6px; }
+        .o-search-date { padding: 8px 10px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                         font-size: .82rem; font-family: inherit; outline: none; background: var(--white); color: var(--gray-700); }
+        .o-search-date:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+        <div class="o-page">
+            <!-- Tabs -->
+            <div class="o-tabs" id="orderTabs">
+                <div class="o-tab active" data-filter="all">All <span class="badge" id="cnt-all"></span></div>
+                <div class="o-tab" data-filter="to-pay">To Pay <span class="badge" id="cnt-topay"></span></div>
+                <div class="o-tab" data-filter="to-ship">To Ship <span class="badge" id="cnt-toship"></span></div>
+                <div class="o-tab" data-filter="to-receive">To Receive <span class="badge" id="cnt-toreceive"></span></div>
+                <div class="o-tab" data-filter="completed">Completed <span class="badge" id="cnt-completed"></span></div>
+                <div class="o-tab" data-filter="cancelled">Cancelled <span class="badge" id="cnt-cancelled"></span></div>
+            </div>
+
+            <!-- Search -->
+            <div class="o-search">
+                <input type="text" id="searchInput" placeholder="Search by order number, product name, or seller...">
+                <input type="date" id="dateFrom" class="o-search-date" title="From date">
+                <input type="date" id="dateTo" class="o-search-date" title="To date">
+                <button class="o-btn o-btn-ghost" onclick="clearDateFilter()">Clear Dates</button>
+            </div>
+
+            <!-- Alert -->
+            <div id="alertBox" class="o-alert"></div>
+
+            <!-- Orders -->
+            <div id="ordersContainer">
+                <div style="text-align:center;padding:60px;"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="width:22px;height:22px;vertical-align:middle;margin-right:4px;"> Aquatrack</div>
+                        <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="products.html">Products</a>
+                        <a href="register.html">Sell on Aquatrack</a>
+                        <a href="login.html">Login</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    © 2026 Aquatrack. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'customer') window.location.href = 'dashboard.html';
+
+        let allOrders = [];
+        let currentFilter = 'all';
+
+        function getDefaultDateFrom() {
+            var d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function initDateFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+        }
+        function clearDateFilter() {
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            render();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateFilters();
+            fetchOrders();
+            document.getElementById('searchInput').addEventListener('input', render);
+            document.getElementById('dateFrom').addEventListener('change', render);
+            document.getElementById('dateTo').addEventListener('change', render);
+            document.querySelectorAll('.o-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.o-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.filter;
+                    render();
+                });
+            });
+        });
+
+        async function fetchOrders() {
+            try {
+                const data = await api.get('/orders/my-orders');
+                if (!data.success) throw new Error(data.message);
+                allOrders = data.orders || [];
+                updateBadges();
+                render();
+            } catch (e) {
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="o-empty"><div class="icon">⚠️</div><p>' + escHtml(e.message) + '</p></div>';
+            }
+        }
+
+
+        function updateBadges() {
+            var set = function(id, n) { var el = document.getElementById(id); if (el) el.textContent = n || ''; };
+            set('cnt-all', allOrders.length);
+            set('cnt-topay', allOrders.filter(function(o) { return o.status === 'pending' && o.payment_status !== 'paid'; }).length);
+            set('cnt-toship', allOrders.filter(function(o) { return o.status === 'processing'; }).length);
+            set('cnt-toreceive', allOrders.filter(function(o) { return o.status === 'shipped'; }).length);
+            set('cnt-completed', allOrders.filter(function(o) { return o.status === 'delivered'; }).length);
+            set('cnt-cancelled', allOrders.filter(function(o) { return o.status === 'cancelled'; }).length);
+        }
+
+        function getFilteredOrders() {
+            var list = allOrders.slice();
+            if (currentFilter === 'to-pay') list = list.filter(function(o) { return o.status === 'pending' && o.payment_status !== 'paid'; });
+            else if (currentFilter === 'to-ship') list = list.filter(function(o) { return o.status === 'processing'; });
+            else if (currentFilter === 'to-receive') list = list.filter(function(o) { return o.status === 'shipped'; });
+            else if (currentFilter === 'completed') list = list.filter(function(o) { return o.status === 'delivered'; });
+            else if (currentFilter === 'cancelled') list = list.filter(function(o) { return o.status === 'cancelled'; });
+
+            // Date range filter
+            var fromVal = document.getElementById('dateFrom').value;
+            var toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                var from = new Date(fromVal); from.setHours(0,0,0,0);
+                list = list.filter(function(o) { return new Date(o.created_at) >= from; });
+            }
+            if (toVal) {
+                var to = new Date(toVal); to.setHours(23,59,59,999);
+                list = list.filter(function(o) { return new Date(o.created_at) <= to; });
+            }
+
+            var q = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (q) {
+                list = list.filter(function(o) {
+                    return ('#' + o.id).includes(q) ||
+                        (o.order_number || '').toLowerCase().includes(q) ||
+                        (o.items || []).some(function(i) { return (i.name || '').toLowerCase().includes(q) || (i.seller_name || '').toLowerCase().includes(q); });
+                });
+            }
+            return list;
+        }
+
+        // Order status steps
+        var STATUS_STEPS = [
+            { key: 'pending', icon: '📋', label: 'Order Placed' },
+            { key: 'processing', icon: '⚙️', label: 'Processing' },
+            { key: 'shipped', icon: '🚚', label: 'Shipped' },
+            { key: 'delivered', icon: '✅', label: 'Delivered' }
+        ];
+
+        function getProgressHTML(status) {
+            if (status === 'cancelled') {
+                return '<div style="padding:8px 16px;font-size:.78rem;color:var(--danger);font-weight:600;">❌ Order Cancelled</div>';
+            }
+            var idx = STATUS_STEPS.findIndex(function(s) { return s.key === status; });
+            if (idx === -1) idx = 0;
+            var html = '<div class="o-progress"><div class="progress-track">';
+            STATUS_STEPS.forEach(function(step, i) {
+                var done = i < idx;
+                var current = i === idx;
+                var dotCls = done ? 'done' : (current ? 'current' : '');
+                var lblCls = (done || current) ? 'active' : '';
+                html += '<div class="progress-step">' +
+                    '<div class="progress-dot ' + dotCls + '">' + step.icon + '</div>' +
+                    '<div class="progress-label ' + lblCls + '">' + step.label + '</div>' +
+                '</div>';
+            });
+            html += '</div></div>';
+            return html;
+        }
+
+        function render() {
+            var list = getFilteredOrders();
+            if (!list || !list.length) {
+                var msg = currentFilter === 'all' ? 'No orders yet. Start shopping!' : 'No orders in this category';
+                document.getElementById('ordersContainer').innerHTML =
+                    '<div class="o-empty"><div class="icon">📦</div><p>' + msg + '</p>' +
+                    (currentFilter === 'all' ? '<a href="products.html" class="o-btn o-btn-primary">Browse Products</a>' : '') +
+                    '</div>';
+                return;
+            }
+
+            document.getElementById('ordersContainer').innerHTML = list.map(function(o) {
+                var items = o.items || [];
+                var date = new Date(o.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+                var statusCls = 'st-' + o.status;
+                var statusLabel = o.status.charAt(0).toUpperCase() + o.status.slice(1);
+                if (o.status === 'shipped') statusLabel = 'In Transit';
+
+                // payment badge
+                var payMap = { paid: 'pay-paid', unpaid: 'pay-unpaid', pending: 'pay-pending', failed: 'pay-failed' };
+                var payCls = payMap[o.payment_status] || 'pay-unpaid';
+                var payLabel = (o.payment_status || 'unpaid').toUpperCase();
+
+                // sellers
+                var sellers = [];
+                items.forEach(function(i) {
+                    if (i.seller_name && sellers.indexOf(i.seller_name) === -1) sellers.push(i.seller_name);
+                });
+                var shopName = sellers.length ? sellers.join(', ') : 'Aquatrack Shop';
+
+                // can actions
+                var canCancel = o.status === 'pending';
+
+                var html = '<div class="o-card">';
+
+                // Header
+                html += '<div class="o-card-header">' +
+                    '<div><span class="shop-name">🏪 ' + escHtml(shopName) + '</span>' +
+                    '<span class="order-id">#' + o.id + '</span></div>' +
+                    '<div><span class="status-text ' + statusCls + '">' + statusLabel + '</span></div>' +
+                '</div>';
+
+                // Progress bar
+                html += getProgressHTML(o.status);
+
+                // Items
+                html += '<div class="o-card-body">';
+                if (items.length) {
+                    items.forEach(function(item) {
+                        var lineTotal = parseFloat(item.price) * item.quantity;
+                        var imgUrl = item.image ? API_BASE_URL.replace('/api', '') + item.image : '';
+                        html += '<div class="o-product">' +
+                            '<div class="o-product-img">' + (item.image ? '<img src="' + imgUrl + '" alt="' + escHtml(item.name) + '">' : '🐟') + '</div>' +
+                            '<div class="o-product-info">' +
+                                '<div class="o-product-name">' + escHtml(item.name) + '</div>' +
+                                '<div class="o-product-variant">Seller: ' + escHtml(item.seller_name || 'N/A') + '</div>' +
+                                '<div class="o-product-qty">x' + item.quantity + ' ' + (item.unit || '') + '</div>' +
+                            '</div>' +
+                            '<div class="o-product-price">' +
+                                '<div class="unit-price">₱' + parseFloat(item.price).toFixed(2) + '</div>' +
+                                '<div class="line-total">₱' + lineTotal.toFixed(2) + '</div>' +
+                            '</div>' +
+                        '</div>';
+                    });
+                } else {
+                    html += '<div class="o-product"><div style="color:var(--gray-400);font-size:.85rem;">No items</div></div>';
+                }
+                html += '</div>';
+
+                // Footer
+                html += '<div class="o-card-footer">' +
+                    '<div class="meta">' + date +
+                        '<span class="pay-badge ' + payCls + '">' + payLabel + '</span>' +
+                        (o.gcash_reference ? '<span class="gcash-ref-badge">Ref: ' + escHtml(o.gcash_reference) + '</span>' : '') +
+                    '</div>' +
+                    '<div class="o-total-section">' +
+                        '<div class="total-label">Order Total</div>' +
+                        '<div class="total-amount">₱' + parseFloat(o.total_amount).toFixed(2) + '</div>' +
+                    '</div>' +
+                '</div>';
+
+                // Actions
+                html += '<div class="o-card-actions">';
+                html += '<a href="order-details.html?id=' + o.id + '" class="o-btn o-btn-ghost">View Details</a>';
+                if (canCancel) html += '<button class="o-btn o-btn-danger" onclick="cancelOrder(' + o.id + ')">Cancel Order</button>';
+                // GCash: show "Pay with GCash" or status button
+                if (o.payment_method === 'gcash' && o.status !== 'cancelled') {
+                    if (o.payment_status === 'paid') {
+                        // Already confirmed by seller
+                    } else if (o.gcash_reference && o.payment_status === 'pending') {
+                        html += '<span class="o-btn o-btn-ghost" style="cursor:default;">⏳ Awaiting Seller Verification</span>';
+                    } else if (!o.gcash_reference || o.payment_status === 'unpaid' || o.payment_status === 'failed') {
+                        html += '<a href="payment-gcash.html?order_id=' + o.id + '" class="o-btn o-btn-primary" style="text-decoration:none;">💳 Pay with GCash</a>';
+                    }
+                }
+
+                html += '</div>';
+
+                html += '</div>';
+                return html;
+            }).join('');
+        }
+
+        function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+        function showPageAlert(msg, type) {
+            var el = document.getElementById('alertBox');
+            el.className = 'o-alert ' + type;
+            el.textContent = msg;
+            setTimeout(function() { el.className = 'o-alert'; el.textContent = ''; }, 4000);
+        }
+
+        async function cancelOrder(orderId) {
+            if (!confirm('Are you sure you want to cancel this order?')) return;
+            try {
+                var res = await api.put('/orders/' + orderId + '/cancel');
+                if (res.success) { showPageAlert('Order cancelled successfully!', 'success'); fetchOrders(); }
+                else showPageAlert(res.message || 'Failed to cancel', 'danger');
+            } catch (err) { showPageAlert(err.message || 'Error', 'danger'); }
+        }
+
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+    </script>
+</body>
+</html>

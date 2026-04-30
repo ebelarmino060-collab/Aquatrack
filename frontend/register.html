@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(160deg, #eef2ff 0%, var(--gray-50) 100%);
+        }
+        .register-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 440px;
+            padding: 40px 36px 32px;
+            border: 1px solid var(--gray-200);
+            animation: fadeIn .4s cubic-bezier(.4,0,.2,1);
+        }
+        .brand { text-align: center; margin-bottom: 24px; }
+        .brand-icon { font-size: 3rem; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; }
+        .brand-name { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -.03em; }
+        .brand-tagline { font-size: .82rem; color: var(--gray-400); margin-top: 4px; }
+        .card-heading { font-size: 1.25rem; font-weight: 700; color: var(--gray-900); text-align: center; margin-bottom: 22px; }
+        #alert-container { margin-bottom: 16px; }
+        #alert-container:empty { margin-bottom: 0; }
+        .role-label { font-size: .85rem; font-weight: 600; color: var(--gray-600); margin-bottom: 8px; }
+        .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .role-card {
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 18px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            user-select: none;
+            background: var(--white);
+        }
+        .role-card:hover { border-color: var(--primary-light); background: var(--primary-50); }
+        .role-card.selected { border-color: var(--primary); background: var(--primary-50); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .role-card-icon { font-size: 1.8rem; margin-bottom: 6px; }
+        .role-card-title { font-weight: 600; font-size: .9rem; color: var(--gray-800); }
+        .role-card-desc { font-size: .75rem; color: var(--gray-400); margin-top: 2px; }
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: .88rem;
+            font-family: inherit;
+            color: var(--gray-800);
+            outline: none;
+            transition: var(--transition-fast);
+            background: var(--white);
+        }
+        .form-input::placeholder { color: var(--gray-400); }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .register-card .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            margin-top: 8px;
+        }
+        .card-footer { text-align: center; margin-top: 20px; font-size: .85rem; color: var(--gray-400); }
+        .card-footer a { color: var(--primary); font-weight: 600; }
+        .card-footer a:hover { text-decoration: underline; }
+        @media (max-width: 500px) {
+            .register-card { padding: 28px 20px 24px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="brand">
+            <div class="brand-icon"><img src="img/logo.svg" alt="Aquatrack" style="height:36px;width:auto;"></div>
+            <div class="brand-tagline">Fresh Fish Marketplace</div>
+        </div>
+
+        <div class="card-heading">Create Account</div>
+
+        <div id="alert-container"></div>
+
+        <form id="registerForm">
+            <div class="role-label">I want to</div>
+            <div class="role-cards">
+                <div class="role-card" onclick="selectRole('customer', this)">
+                    <div class="role-card-icon">&#x1F6D2;</div>
+                    <div class="role-card-title">Buy Fish</div>
+                    <div class="role-card-desc">Customer account</div>
+                </div>
+                <div class="role-card" onclick="selectRole('fishermen', this)">
+                    <div class="role-card-icon">&#x1F3A3;</div>
+                    <div class="role-card-title">Sell Fish</div>
+                    <div class="role-card-desc">Fishermen account</div>
+                </div>
+            </div>
+            <select id="role" class="hidden" required>
+                <option value="">Select your role</option>
+                <option value="customer">Customer (Buyer)</option>
+                <option value="fishermen">Fishermen (Seller)</option>
+            </select>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" class="form-input" placeholder="Choose a username" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <input type="text" id="full_name" class="form-input" placeholder="Your full name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" id="phone" class="form-input" placeholder="+63 XXX XXX XXXX">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirm_password" class="form-input" placeholder="Confirm password" required>
+                </div>
+            </div>
+
+            <!-- Location Section -->
+            <div class="form-group" id="locationSection">
+                <label class="form-label">Address / Location</label>
+                <div class="form-row" style="margin-bottom:6px;">
+                    <div class="form-group" style="margin:0;"><select id="loc_region" class="form-input" onchange="loadProvinces()"><option value="">Region</option></select></div>
+                    <div class="form-group" style="margin:0;"><select id="loc_province" class="form-input" onchange="loadCities()" disabled><option value="">Province</option></select></div>
+                </div>
+                <div class="form-row" style="margin-bottom:6px;">
+                    <div class="form-group" style="margin:0;"><select id="loc_city" class="form-input" onchange="loadBarangays()" disabled><option value="">City/Municipality</option></select></div>
+                    <div class="form-group" style="margin:0;"><select id="loc_barangay" class="form-input" disabled><option value="">Barangay</option></select></div>
+                </div>
+                <input type="text" id="loc_street" class="form-input" placeholder="Street, Coast, or Specific Area">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
+
+        <div class="card-footer">
+            Already have an account? <a href="login.html">Sign in</a>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function selectRole(role, el) {
+            var cards = document.querySelectorAll('.role-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+            }
+            el.classList.add('selected');
+            document.getElementById('role').value = role;
+        }
+
+        // ---- Location Cascading Dropdowns ----
+        async function loadRegions() {
+            try {
+                const res = await api.get('/locations/regions');
+                if (res.success) {
+                    const sel = document.getElementById('loc_region');
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
+                        const opt = document.createElement('option');
+                        opt.value = r.code; opt.textContent = r.name;
+                        sel.appendChild(opt);
+                    });
+                }
+            } catch (e) { console.warn('Could not load regions'); }
+        }
+        loadRegions();
+
+        async function loadProvinces() {
+            const code = document.getElementById('loc_region').value;
+            const sel = document.getElementById('loc_province');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            document.getElementById('loc_city').innerHTML = '<option value="">City/Municipality</option>'; document.getElementById('loc_city').disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Barangay</option>'; document.getElementById('loc_barangay').disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">Province</option>'; return; }
+            try {
+                const res = await api.get(`/locations/regions/${code}/provinces`);
+                sel.innerHTML = '<option value="">Province</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(p => { const o = document.createElement('option'); o.value = p.code; o.textContent = p.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        async function loadCities() {
+            const code = document.getElementById('loc_province').value;
+            const sel = document.getElementById('loc_city');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Barangay</option>'; document.getElementById('loc_barangay').disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">City/Municipality</option>'; return; }
+            try {
+                const res = await api.get(`/locations/provinces/${code}/cities-municipalities`);
+                sel.innerHTML = '<option value="">City/Municipality</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(c => { const o = document.createElement('option'); o.value = c.code; o.textContent = c.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        async function loadBarangays() {
+            const code = document.getElementById('loc_city').value;
+            const sel = document.getElementById('loc_barangay');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">Barangay</option>'; return; }
+            try {
+                const res = await api.get(`/locations/cities-municipalities/${code}/barangays`);
+                sel.innerHTML = '<option value="">Barangay</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(b => { const o = document.createElement('option'); o.value = b.code; o.textContent = b.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishermen Commissions - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .comm-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: var(--space-lg); }
+        .comm-stat { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 16px 24px; text-align: center; min-width: 160px; }
+        .comm-stat-val { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .comm-stat-label { font-size: .78rem; color: var(--gray-400); margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>Commissions</span></div>
+            <h1>💰 Fishermen Commissions</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl); max-width: 960px;">
+        <div id="alert-container"></div>
+        <div class="comm-stats" id="commStats"></div>
+
+        <div class="card">
+            <h3 style="margin-bottom: var(--space-md);">Commission Records</h3>
+            <div id="commissionsList">
+                <p class="text-gray text-center">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'sub_admin') window.location.href = 'dashboard.html';
+
+        async function loadCommissions() {
+            try {
+                const [commRes, statsRes] = await Promise.all([
+                    api.get('/sub-admin/commissions'),
+                    api.get('/sub-admin/dashboard/stats')
+                ]);
+
+                // Stats
+                if (statsRes.success) {
+                    const totalComm = statsRes.stats.total_commission || 0;
+                    document.getElementById('commStats').innerHTML = `
+                        <div class="comm-stat"><div class="comm-stat-val">&#8369;${parseFloat(totalComm).toFixed(2)}</div><div class="comm-stat-label">Total Platform Fees</div></div>
+                        <div class="comm-stat"><div class="comm-stat-val">${commRes.success ? commRes.commissions.length : 0}</div><div class="comm-stat-label">Total Records</div></div>
+                    `;
+                }
+
+                // List
+                const container = document.getElementById('commissionsList');
+                if (commRes.success && commRes.commissions.length > 0) {
+                    container.innerHTML = `
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Fisherman</th>
+                                        <th>Sale Total</th>
+                                        <th>Seller Gets</th>
+                                        <th>Fee (3%)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${commRes.commissions.map(c => `
+                                        <tr>
+                                            <td>${c.order_number || '#' + c.order_id}</td>
+                                            <td>${c.seller_name || '-'}</td>
+                                            <td>&#8369;${parseFloat(c.order_total).toFixed(2)}</td>
+                                            <td style="color:#059669;font-weight:700;">&#8369;${parseFloat(c.seller_amount).toFixed(2)}</td>
+                                            <td style="color:var(--gray);">&#8369;${parseFloat(c.commission_amount).toFixed(2)}</td>
+                                            <td>${c.status === 'settled' ? '<span class="badge badge-success">Settled</span>' : '<span class="badge badge-warning">Pending</span>'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = '<p class="text-gray text-center" style="padding:30px;">No commission records yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Failed to load commissions', 'danger');
+            }
+        }
+
+        loadCommissions();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">&copy; 2026 Aquatrack. All rights reserved.</div>
+        </div>
+    </footer>
+</body>
+</html>

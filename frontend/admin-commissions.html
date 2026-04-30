@@ -1,0 +1,384 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales & Commissions - Aquatrack Admin</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <section class="page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="dashboard.html">Dashboard</a> <span>/</span>
+                <span>Sales & Commissions</span>
+            </div>
+            <h1>💰 Sales & Commissions</h1>
+            <p>Track all transactions, seller earnings and admin commissions</p>
+        </div>
+    </section>
+
+    <div class="container" style="padding-bottom: 3rem;">
+        <div id="alert-container"></div>
+
+        <!-- GCash Setup Notice -->
+        <div id="gcashNotice" class="payout-banner" style="display:none;">
+            <div class="payout-banner-icon">💳</div>
+            <div>
+                <h4>Set Up Your GCash to Receive Commissions</h4>
+                <p>Configure your GCash account so your 3% commission earnings are automatically directed to your account.</p>
+            </div>
+            <a href="admin-gcash.html" class="btn btn-success btn-sm" style="margin-left:auto;">Set Up GCash →</a>
+        </div>
+
+        <!-- Revenue Cards -->
+        <div class="revenue-grid" id="revenueCards">
+            <div class="revenue-card total">
+                <div class="label">Total Sales</div>
+                <div class="value" id="totalSales">₱0.00</div>
+                <div class="sub" id="totalOrdersCount">0 completed orders</div>
+            </div>
+            <div class="revenue-card commission">
+                <div class="label">Admin Commission (3%)</div>
+                <div class="value" id="totalCommission">₱0.00</div>
+                <div class="sub" id="commissionBreakdown">Pending: ₱0 | Settled: ₱0</div>
+            </div>
+            <div class="revenue-card seller">
+                <div class="label">Seller Earnings (97%)</div>
+                <div class="value" id="totalSellerEarnings">₱0.00</div>
+                <div class="sub" id="sellerCount">0 active sellers</div>
+            </div>
+            <div class="revenue-card orders">
+                <div class="label">Commission Records</div>
+                <div class="value" id="totalRecords">0</div>
+                <div class="sub">All tracked automatically</div>
+            </div>
+        </div>
+
+        <!-- Split Banner -->
+        <div class="split-banner">
+            <div class="split-icon">📊</div>
+            <div class="split-info">
+                <h3>Automatic Payment Split</h3>
+                <p>Every completed order automatically splits: <strong>97%</strong> to seller, <strong>3%</strong> admin commission</p>
+            </div>
+            <div>
+                <div class="split-bars">
+                    <div class="seller-bar"></div>
+                    <div class="admin-bar"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--gray); margin-top: 0.25rem;">
+                    <span>🟡 Seller 97%</span>
+                    <span>🟢 Admin 3%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab active" onclick="switchTab('all')">All Transactions</button>
+            <button class="tab" onclick="switchTab('pending')">Pending</button>
+            <button class="tab" onclick="switchTab('paid')" id="paidTab">Awaiting Verification</button>
+            <button class="tab" onclick="switchTab('settled')">Settled</button>
+        </div>
+
+        <!-- Notification Banner for Paid Commissions -->
+        <div id="paidNotice" style="display:none;background:linear-gradient(135deg,#fef3c7,#fffbeb);border:2px solid #fbbf24;border-radius:var(--radius-md);padding:16px 20px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div style="font-size:1.5rem;">🔔</div>
+                <div style="flex:1;">
+                    <h4 style="margin:0 0 4px;color:#92400e;font-size:.95rem;">Seller Commission Payments Awaiting Verification</h4>
+                    <p style="margin:0;font-size:.84rem;color:#a16207;"><strong id="paidCount">0</strong> payment(s) totaling <strong id="paidAmount">₱0.00</strong> submitted by sellers via GCash. Please verify and confirm.</p>
+                </div>
+                <button class="btn btn-sm" style="background:#f59e0b;color:white;font-weight:600;" onclick="switchTab('paid')">Review Payments</button>
+            </div>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="date-filter-bar">
+            <label>Date Range:</label>
+            <input type="date" id="dateFrom">
+            <input type="date" id="dateTo">
+            <button onclick="clearDateFilter()">Clear Dates</button>
+        </div>
+
+        <!-- Transaction List -->
+        <div id="commissionsContainer">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'admin') window.location.href = 'login.html';
+
+        let allCommissions = [];
+        let currentTab = 'all';
+
+        function getDefaultDateFrom() {
+            const d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function initDateFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            document.getElementById('dateFrom').addEventListener('change', renderCommissions);
+            document.getElementById('dateTo').addEventListener('change', renderCommissions);
+        }
+        function clearDateFilter() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            renderCommissions();
+        }
+
+        async function loadData() {
+            try {
+                const [statsRes, commissionsRes, gcashRes] = await Promise.all([
+                    api.get('/admin/commissions/stats'),
+                    api.get('/admin/commissions'),
+                    api.get('/admin/gcash-settings').catch(function() { return { success: false }; })
+                ]);
+
+                // Show GCash notice if not configured
+                if (gcashRes.success && !gcashRes.gcash_number) {
+                    document.getElementById('gcashNotice').style.display = 'flex';
+                }
+
+                if (statsRes.success) {
+                    const s = statsRes.stats;
+                    document.getElementById('totalSales').textContent = formatCurrency(s.total_sales);
+                    document.getElementById('totalCommission').textContent = formatCurrency(s.total_commission);
+                    document.getElementById('totalSellerEarnings').textContent = formatCurrency(s.total_seller_earnings);
+                    document.getElementById('totalRecords').textContent = s.total_records;
+                    document.getElementById('totalOrdersCount').textContent = `${s.total_orders} completed orders`;
+                    document.getElementById('sellerCount').textContent = `${s.total_sellers} active sellers`;
+                    document.getElementById('commissionBreakdown').textContent =
+                        `Pending: ${formatCurrency(s.pending_commission)} | Paid: ${formatCurrency(s.paid_commission || 0)} | Settled: ${formatCurrency(s.settled_commission)}`;
+
+                    // Show notification banner if there are paid commissions awaiting verification
+                    if (s.paid_count && s.paid_count > 0) {
+                        document.getElementById('paidNotice').style.display = 'block';
+                        document.getElementById('paidCount').textContent = s.paid_count;
+                        document.getElementById('paidAmount').textContent = formatCurrency(s.paid_commission || 0);
+                        document.getElementById('paidTab').innerHTML = 'Awaiting Verification <span class="badge" style="background:#f59e0b;color:white;font-size:.65rem;margin-left:4px;">' + s.paid_count + '</span>';
+                    } else {
+                        document.getElementById('paidNotice').style.display = 'none';
+                    }
+                }
+
+                if (commissionsRes.success) {
+                    allCommissions = commissionsRes.commissions || [];
+                    renderCommissions();
+                }
+            } catch (error) {
+                console.error('Error loading commissions:', error);
+                document.getElementById('commissionsContainer').innerHTML =
+                    '<p class="text-center text-danger" style="padding: 2rem;">Error loading commission data</p>';
+            }
+        }
+
+        function renderCommissions() {
+            let filtered = allCommissions;
+            if (currentTab === 'pending') filtered = allCommissions.filter(c => c.status === 'pending');
+            if (currentTab === 'paid') filtered = allCommissions.filter(c => c.status === 'paid');
+            if (currentTab === 'settled') filtered = allCommissions.filter(c => c.status === 'settled');
+
+            // Date range filter
+            const fromVal = document.getElementById('dateFrom').value;
+            const toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                const from = new Date(fromVal); from.setHours(0,0,0,0);
+                filtered = filtered.filter(c => new Date(c.order_date || c.created_at) >= from);
+            }
+            if (toVal) {
+                const to = new Date(toVal); to.setHours(23,59,59,999);
+                filtered = filtered.filter(c => new Date(c.order_date || c.created_at) <= to);
+            }
+
+            if (filtered.length === 0) {
+                document.getElementById('commissionsContainer').innerHTML = `
+                    <div class="text-center" style="padding: 3rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.4;">📋</div>
+                        <h3>No commission records</h3>
+                        <p class="text-gray">Commissions are created automatically when orders are marked as delivered</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const header = `
+                <div class="commission-header">
+                    <div>Order / Seller</div>
+                    <div>Sale Amount</div>
+                    <div>Seller Gets (97%)</div>
+                    <div>Admin Gets (3%)</div>
+                    <div>Action</div>
+                </div>
+            `;
+
+            const rows = filtered.map(c => {
+                const date = new Date(c.order_date || c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const statusBadge = c.status === 'settled'
+                    ? '<span class="badge badge-success">Settled</span>'
+                    : c.status === 'paid'
+                    ? '<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fbbf24;">GCash Paid</span>'
+                    : c.status === 'cancelled'
+                    ? '<span class="badge badge-danger">Cancelled</span>'
+                    : '<span class="badge badge-warning">Pending</span>';
+
+                return `
+                    <div class="commission-item">
+                        <div>
+                            <div class="col-label">Order #${c.order_number || c.order_id}</div>
+                            <div class="col-value">${c.seller_name || c.seller_username}</div>
+                            <div style="font-size: 0.78rem; color: var(--gray-light);">${date} · ${statusBadge}</div>
+                        </div>
+                        <div>
+                            <div class="col-label">Total Sale</div>
+                            <div class="col-value total">${formatCurrency(c.order_total)}</div>
+                        </div>
+                        <div>
+                            <div class="col-label">Seller Earnings</div>
+                            <div class="col-value seller-earn">${formatCurrency(c.seller_amount)}</div>
+                        </div>
+                        <div>
+                            <div class="col-label">Commission</div>
+                            <div class="col-value admin-earn">${formatCurrency(c.commission_amount)}</div>
+                        </div>
+                        <div>
+                            ${c.status === 'paid' 
+                                ? `<div style="text-align:center;">
+                                    <div style="font-size:.75rem;color:#92400e;margin-bottom:6px;">Ref: <strong>${escHtml(c.gcash_reference || '')}</strong></div>
+                                    <button class="btn btn-sm btn-success" style="margin-right:4px;font-size:.75rem;" onclick="verifyPayment(${c.id})">✓ Confirm</button>
+                                    <button class="btn btn-sm btn-danger" style="font-size:.75rem;" onclick="rejectPayment(${c.id})">✗ Reject</button>
+                                   </div>`
+                                : c.status === 'pending' 
+                                ? `<button class="btn btn-sm btn-success" onclick="settleCommission(${c.id})">Settle</button>` 
+                                : c.status === 'settled' && c.gcash_reference 
+                                ? `<div style="font-size:.75rem;color:#065f46;"><span class="badge badge-success" style="font-size:.65rem;">Verified</span><br>Ref: ${escHtml(c.gcash_reference)}</div>` 
+                                : `<span style="font-size: 0.8rem; color: var(--gray-light);">—</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('commissionsContainer').innerHTML = header + rows;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+            renderCommissions();
+        }
+
+        async function settleCommission(id) {
+            try {
+                const response = await api.put('/admin/commissions/' + id + '/settle-with-gcash');
+                if (response.success) {
+                    var msg = 'Commission settled! ₱' + parseFloat(response.commission_amount).toFixed(2) + ' earned.';
+                    if (response.admin_gcash) {
+                        msg += ' Directed to GCash: ' + response.admin_gcash;
+                    } else {
+                        msg += ' Set up your GCash in Settings to receive payouts.';
+                    }
+                    showAlert(msg, 'success');
+                    loadData();
+                } else {
+                    showAlert(response.message || 'Failed to settle', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Error settling commission', 'danger');
+            }
+        }
+
+        function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+        async function verifyPayment(id) {
+            if (!confirm('Confirm you have received this GCash commission payment?')) return;
+            try {
+                const response = await api.put('/admin/commissions/' + id + '/verify-payment');
+                if (response.success) {
+                    showAlert(response.message, 'success');
+                    loadData();
+                } else {
+                    showAlert(response.message || 'Failed to verify', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Error verifying payment', 'danger');
+            }
+        }
+
+        async function rejectPayment(id) {
+            if (!confirm('Reject this commission payment? The seller will need to re-submit.')) return;
+            try {
+                const response = await api.put('/admin/commissions/' + id + '/reject-payment');
+                if (response.success) {
+                    showAlert(response.message, 'warning');
+                    loadData();
+                } else {
+                    showAlert(response.message || 'Failed to reject', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Error rejecting payment', 'danger');
+            }
+        }
+
+        initDateFilters();
+        loadData();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

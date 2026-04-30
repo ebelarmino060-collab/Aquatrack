@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishermen Orders - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .filter-bar { display: flex; gap: 12px; margin-bottom: var(--space-lg); flex-wrap: wrap; align-items: center; }
+        .filter-bar select, .filter-bar input { padding: 8px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: .85rem; }
+        .order-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 12px; }
+        .order-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .order-id { font-weight: 700; font-size: 1rem; }
+        .order-meta { font-size: .82rem; color: var(--gray-400); }
+        .order-items { border-top: 1px solid var(--gray-100); padding-top: 12px; }
+        .order-item-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: .88rem; }
+        .order-total { border-top: 1px solid var(--gray-200); padding-top: 10px; margin-top: 10px; display: flex; justify-content: space-between; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>Fishermen Orders</span></div>
+            <h1>📦 Fishermen Orders</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl); max-width: 960px;">
+        <div id="alert-container"></div>
+
+        <div class="filter-bar">
+            <select id="statusFilter" onchange="loadOrders()">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <div id="ordersList">
+            <p class="text-gray text-center">Loading...</p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'sub_admin') window.location.href = 'dashboard.html';
+
+        let allOrders = [];
+
+        async function loadOrders() {
+            try {
+                if (allOrders.length === 0) {
+                    const res = await api.get('/sub-admin/orders');
+                    if (res.success) allOrders = res.orders || [];
+                }
+
+                const statusFilter = document.getElementById('statusFilter').value;
+                let filtered = allOrders;
+                if (statusFilter) filtered = filtered.filter(o => o.status === statusFilter);
+
+                const container = document.getElementById('ordersList');
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div class="card"><p class="text-gray text-center" style="padding:30px;">No orders found.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = filtered.map(o => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div>
+                                <span class="order-id">#${o.order_number || o.id}</span>
+                                <span class="order-meta" style="margin-left:12px;">${o.customer_name || 'Customer'}</span>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                ${getStatusBadge(o.status)}
+                                ${getStatusBadge(o.payment_status)}
+                            </div>
+                        </div>
+                        ${o.items && o.items.length > 0 ? `
+                            <div class="order-items">
+                                ${o.items.map(i => `
+                                    <div class="order-item-row">
+                                        <span style="display:flex;align-items:center;gap:8px;">${i.image ? '<img src="' + API_BASE_URL.replace('/api','') + i.image + '" style="width:32px;height:32px;border-radius:6px;object-fit:cover;border:1px solid #e2e8f0;">' : '🐟'} ${i.name} &times; ${i.quantity} ${i.unit || 'kg'}</span>
+                                        <span>&#8369;${parseFloat(i.subtotal).toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="order-total">
+                            <span>Total</span>
+                            <span>&#8369;${parseFloat(o.total_amount).toFixed(2)}</span>
+                        </div>
+                        <div class="order-meta" style="margin-top:8px;">
+                            Seller: ${o.items && o.items[0] ? o.items[0].seller_name : '-'} &bull;
+                            ${new Date(o.created_at).toLocaleDateString('en-PH', { year:'numeric', month:'short', day:'numeric' })}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Failed to load orders', 'danger');
+            }
+        }
+
+        loadOrders();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">&copy; 2026 Aquatrack. All rights reserved.</div>
+        </div>
+    </footer>
+</body>
+</html>

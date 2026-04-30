@@ -1,0 +1,405 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .checkout-progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 32px;
+            padding: 22px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+        .checkout-progress .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .checkout-progress .step-num {
+            width: 32px; height: 32px;
+            font-size: .82rem;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--gray-200); color: var(--gray-500); font-weight: 700;
+        }
+        .checkout-progress .step.active .step-num {
+            background: var(--primary); color: var(--white);
+        }
+        .checkout-progress .step.active { color: var(--primary); font-weight: 600; }
+        .checkout-progress .step-label { font-size: .84rem; }
+        .checkout-progress .step-divider {
+            width: 48px;
+            height: 2px;
+            background: var(--gray-200);
+            margin: 0 16px;
+        }
+        .checkout-progress .step.done .step-num {
+            background: var(--success);
+            color: var(--white);
+        }
+        .checkout-progress .step.done { color: var(--success); font-weight: 600; }
+        .checkout-form-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-100);
+            margin-bottom: 20px;
+        }
+        .checkout-form-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .order-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0;
+                      border-bottom: 1px solid var(--gray-100); font-size: .88rem; }
+        .order-item:last-child { border-bottom: none; }
+        .order-item-name { font-weight: 600; color: var(--gray-800); margin-bottom: 2px; }
+        .order-item-qty { font-size: .78rem; color: var(--gray-500); }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <span>/</span>
+                <a href="cart.html">Cart</a> <span>/</span>
+                <span>Checkout</span>
+            </div>
+            <h1>Checkout</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 48px;">
+        <div id="alert-container"></div>
+
+        <!-- Progress Steps -->
+        <div class="checkout-progress">
+            <div class="step done">
+                <span class="step-num">✓</span>
+                <span class="step-label">Cart</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step active">
+                <span class="step-num">2</span>
+                <span class="step-label">Checkout</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step">
+                <span class="step-num">3</span>
+                <span class="step-label">Confirmation</span>
+            </div>
+        </div>
+
+        <div class="checkout-layout">
+            <div>
+                <!-- Delivery Info -->
+                <div class="checkout-form-card">
+                    <h3>📍 Delivery Information</h3>
+                    <form id="checkoutForm">
+                        <div class="form-group">
+                            <label class="form-label">Delivery Address *</label>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <select id="loc_region" class="form-control" onchange="loadProvinces()"><option value="">Region</option></select>
+                                <select id="loc_province" class="form-control" onchange="loadCities()" disabled><option value="">Province</option></select>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <select id="loc_city" class="form-control" onchange="loadBarangays()" disabled><option value="">City/Municipality</option></select>
+                                <select id="loc_barangay" class="form-control" disabled><option value="">Barangay</option></select>
+                            </div>
+                            <input type="text" id="loc_street" class="form-control" placeholder="Street, Building, House No., Landmark" required>
+                            <input type="hidden" id="delivery_address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact_number" class="form-label">Contact Number *</label>
+                            <input type="tel" id="contact_number" class="form-control" placeholder="+63 XXX XXX XXXX" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Payment Method *</label>
+                            <div class="payment-options">
+                                <div class="payment-option" onclick="selectPayment('cod', this)">
+                                    <div class="payment-option-icon">💵</div>
+                                    <div class="payment-option-label">Cash on Delivery</div>
+                                </div>
+                                <div class="payment-option" onclick="selectPayment('gcash', this)">
+                                    <div class="payment-option-icon">💳</div>
+                                    <div class="payment-option-label">GCash</div>
+                                </div>
+
+                            </div>
+                            <select id="payment_method" class="form-control hidden" required>
+                                <option value="">Select payment method</option>
+                                <option value="cod">Cash on Delivery (COD)</option>
+                                <option value="gcash">GCash</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes" class="form-label">Order Notes (Optional)</label>
+                            <textarea id="notes" class="form-control" rows="2" placeholder="Special instructions for delivery..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            Place Order
+                        </button>
+                        <a href="cart.html" class="btn btn-ghost btn-block mt-1">← Back to Cart</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Order Summary</h3>
+                <div id="cartItems"></div>
+                <div class="summary-row summary-total">
+                    <span style="font-weight:700;font-size:1.1rem">Total</span>
+                    <span class="summary-total-amount" id="totalAmount">₱0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+
+        var user = api.getUser();
+        if (!user || user.role !== 'customer') {
+            window.location.href = 'login.html';
+        }
+
+        var cartItems = cart.getCart();
+
+        function selectPayment(method, el) {
+            document.querySelectorAll('.payment-option').forEach(function(c) { c.classList.remove('selected'); });
+            el.classList.add('selected');
+            document.getElementById('payment_method').value = method;
+        }
+
+        // ---- Location Cascading Dropdowns ----
+        async function loadRegions() {
+            try {
+                const res = await api.get('/locations/regions');
+                if (res.success) {
+                    const sel = document.getElementById('loc_region');
+                    res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
+                        const opt = document.createElement('option');
+                        opt.value = r.code; opt.textContent = r.name;
+                        sel.appendChild(opt);
+                    });
+                }
+            } catch (e) { console.warn('Could not load regions'); }
+        }
+        loadRegions();
+
+        async function loadProvinces() {
+            const code = document.getElementById('loc_region').value;
+            const sel = document.getElementById('loc_province');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            document.getElementById('loc_city').innerHTML = '<option value="">City/Municipality</option>'; document.getElementById('loc_city').disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Barangay</option>'; document.getElementById('loc_barangay').disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">Province</option>'; return; }
+            try {
+                const res = await api.get(`/locations/regions/${code}/provinces`);
+                sel.innerHTML = '<option value="">Province</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(p => { const o = document.createElement('option'); o.value = p.code; o.textContent = p.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        async function loadCities() {
+            const code = document.getElementById('loc_province').value;
+            const sel = document.getElementById('loc_city');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            document.getElementById('loc_barangay').innerHTML = '<option value="">Barangay</option>'; document.getElementById('loc_barangay').disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">City/Municipality</option>'; return; }
+            try {
+                const res = await api.get(`/locations/provinces/${code}/cities-municipalities`);
+                sel.innerHTML = '<option value="">City/Municipality</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(c => { const o = document.createElement('option'); o.value = c.code; o.textContent = c.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        async function loadBarangays() {
+            const code = document.getElementById('loc_city').value;
+            const sel = document.getElementById('loc_barangay');
+            sel.innerHTML = '<option value="">Loading...</option>'; sel.disabled = true;
+            if (!code) { sel.innerHTML = '<option value="">Barangay</option>'; return; }
+            try {
+                const res = await api.get(`/locations/cities-municipalities/${code}/barangays`);
+                sel.innerHTML = '<option value="">Barangay</option>';
+                if (res.success) { res.data.sort((a, b) => a.name.localeCompare(b.name)).forEach(b => { const o = document.createElement('option'); o.value = b.code; o.textContent = b.name; sel.appendChild(o); }); sel.disabled = false; }
+            } catch (e) { sel.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        function buildAddress() {
+            const parts = [];
+            const street = document.getElementById('loc_street').value.trim();
+            const brgy = document.getElementById('loc_barangay');
+            const city = document.getElementById('loc_city');
+            const prov = document.getElementById('loc_province');
+            const reg = document.getElementById('loc_region');
+            if (street) parts.push(street);
+            if (brgy.value && brgy.selectedOptions[0]) parts.push(brgy.selectedOptions[0].textContent);
+            if (city.value && city.selectedOptions[0]) parts.push(city.selectedOptions[0].textContent);
+            if (prov.value && prov.selectedOptions[0]) parts.push(prov.selectedOptions[0].textContent);
+            if (reg.value && reg.selectedOptions[0]) parts.push(reg.selectedOptions[0].textContent);
+            return parts.join(', ');
+        }
+
+        function displayCartSummary() {
+            if (cartItems.length === 0) {
+                document.getElementById('cartItems').innerHTML =
+                    '<p class="text-center text-gray">Your cart is empty</p>';
+                document.getElementById('checkoutForm').innerHTML =
+                    '<p class="text-center"><a href="products.html" class="btn btn-primary">Browse Products</a></p>';
+                return;
+            }
+
+            var itemsHTML = cartItems.map(function(item) {
+                var cImgUrl = item.image ? API_BASE_URL.replace('/api', '') + item.image : '';
+                return '<div class="order-item" style="display:flex;align-items:center;gap:12px;">' +
+                    (item.image ? '<div style="width:48px;height:48px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1px solid #e2e8f0;"><img src="' + cImgUrl + '" style="width:100%;height:100%;object-fit:cover;"></div>' : '') +
+                    '<div style="flex:1;">' +
+                        '<div class="order-item-name">' + item.name + '</div>' +
+                        '<div class="order-item-qty">' + item.quantity + ' ' + item.unit + ' \u00D7 ' + formatCurrency(item.price) + '</div>' +
+                    '</div>' +
+                    '<div style="font-weight:600">' + formatCurrency(item.price * item.quantity) + '</div>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('cartItems').innerHTML = itemsHTML;
+            document.getElementById('totalAmount').textContent = formatCurrency(cart.getTotal());
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (cartItems.length === 0) {
+                showAlert('Your cart is empty', 'warning');
+                return;
+            }
+
+            var paymentMethod = document.getElementById('payment_method').value;
+            if (!paymentMethod) {
+                showAlert('Please select a payment method', 'warning');
+                return;
+            }
+
+            var builtAddr = buildAddress();
+            if (!builtAddr) {
+                showAlert('Please select at least a region and province for your delivery address', 'warning');
+                return;
+            }
+
+            var orderData = {
+                shipping_address: builtAddr,
+                contact_number: document.getElementById('contact_number').value,
+                payment_method: paymentMethod,
+                notes: document.getElementById('notes').value,
+                items: cartItems.map(function(item) {
+                    return {
+                        product_id: item.id,
+                        quantity: item.quantity,
+                        price: item.price
+                    };
+                })
+            };
+
+            try {
+                var response = await api.post('/orders', orderData);
+
+                if (response.success) {
+                    var orderId = response.order_id;
+
+                    if (paymentMethod === 'gcash') {
+                        // Redirect to GCash payment page where buyer sees seller's GCash info
+                        cart.clearCart();
+                        window.location.href = 'payment-gcash.html?order_id=' + orderId;
+                    } else {
+                        cart.clearCart();
+                        showAlert('Order placed successfully! Redirecting to your orders...', 'success');
+                        setTimeout(function() { window.location.href = 'orders.html'; }, 2000);
+                    }
+                } else {
+                    showAlert(response.message || 'Failed to place order', 'danger');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Error placing order', 'danger');
+            }
+        });
+
+        displayCartSummary();
+    </script>
+    </div>
+
+</body>
+</html>

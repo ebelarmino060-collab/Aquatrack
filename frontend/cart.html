@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cart-item-img {
+            width: 68px; height: 68px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--primary-50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 1px solid var(--primary-100);
+        }
+        .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .cart-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-100);
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+        .cart-header-bar h3 { font-size: .95rem; font-weight: 700; margin: 0; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <span>/</span>
+                <a href="products.html">Products</a> <span>/</span>
+                <span>Cart</span>
+            </div>
+            <h1>Shopping Cart</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 48px;">
+        <div id="alert-container"></div>
+
+        <div class="cart-layout">
+            <div>
+                <div class="cart-header-bar">
+                    <h3>Cart Items</h3>
+                    <span id="itemCount" class="badge badge-primary">0 items</span>
+                </div>
+                <div id="cartItems">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Order Summary</h3>
+                <div id="summaryDetails"></div>
+                <div class="summary-row summary-total">
+                    <span style="font-weight:700;font-size:1.1rem">Total</span>
+                    <span id="cartTotal" class="summary-total-amount">₱0.00</span>
+                </div>
+                <div style="margin-top:20px">
+                    <a href="checkout.html" id="checkoutBtn" class="btn btn-primary btn-lg btn-block">
+                        Proceed to Checkout
+                    </a>
+                    <a href="products.html" class="btn btn-ghost btn-block mt-1">
+                        ← Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+
+        var user = api.getUser();
+        if (!user || user.role !== 'customer') {
+            window.location.href = 'login.html';
+        }
+
+        function displayCart() {
+            var items = cart.getCart();
+            document.getElementById('itemCount').textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
+
+            if (items.length === 0) {
+                document.getElementById('cartItems').innerHTML =
+                    '<div class="empty-cart">' +
+                        '<div class="empty-cart-icon">🛒</div>' +
+                        '<h3>Your cart is empty</h3>' +
+                        '<p class="text-gray mb-2">Add some fresh catches to get started!</p>' +
+                        '<a href="products.html" class="btn btn-primary">Browse Products</a>' +
+                    '</div>';
+                document.getElementById('checkoutBtn').classList.add('hidden');
+                document.getElementById('cartTotal').textContent = '\u20B10.00';
+                document.getElementById('summaryDetails').innerHTML = '';
+                return;
+            }
+
+            var itemsHTML = items.map(function(item) {
+                var imgHtml = item.image
+                    ? '<img src="' + API_BASE_URL.replace('/api', '') + item.image + '" alt="' + item.name + '">'
+                    : '<span>🐟</span>';
+
+                return '<div class="cart-item">' +
+                    '<div class="cart-item-img">' + imgHtml + '</div>' +
+                    '<div class="cart-item-info">' +
+                        '<h4>' + item.name + '</h4>' +
+                        '<span class="cart-item-price">' + formatCurrency(item.price) + ' / ' + item.unit + '</span>' +
+                    '</div>' +
+                    '<div class="cart-item-actions">' +
+                        '<div class="cart-qty-control">' +
+                            '<button onclick="updateQuantity(' + item.id + ', ' + (item.quantity - 1) + ')">\u2212</button>' +
+                            '<input type="number" class="cart-qty-input" value="' + item.quantity + '" ' +
+                                'onchange="updateQuantity(' + item.id + ', parseFloat(this.value))" min="0.1" step="0.1">' +
+                            '<button onclick="updateQuantity(' + item.id + ', ' + (item.quantity + 1) + ')">+</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="cart-item-total">' + formatCurrency(item.price * item.quantity) + '</div>' +
+                    '<button onclick="removeItem(' + item.id + ')" class="btn btn-sm btn-ghost" style="color:var(--danger);padding:4px" title="Remove">\u2715</button>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('cartItems').innerHTML = itemsHTML;
+
+            // Summary
+            var summaryHTML = items.map(function(item) {
+                return '<div class="summary-row">' +
+                    '<span style="color:var(--gray-600)">' + item.name + ' \u00D7 ' + item.quantity + '</span>' +
+                    '<span style="font-weight:600">' + formatCurrency(item.price * item.quantity) + '</span>' +
+                '</div>';
+            }).join('');
+            document.getElementById('summaryDetails').innerHTML = summaryHTML;
+            document.getElementById('cartTotal').textContent = formatCurrency(cart.getTotal());
+            document.getElementById('checkoutBtn').classList.remove('hidden');
+        }
+
+        function updateQuantity(productId, newQuantity) {
+            if (newQuantity < 0.1) { removeItem(productId); return; }
+            cart.updateQuantity(productId, newQuantity);
+            displayCart();
+            updateNavigation();
+        }
+
+        function removeItem(productId) {
+            if (confirm('Remove this item from cart?')) {
+                cart.removeItem(productId);
+                displayCart();
+                updateNavigation();
+                showAlert('Item removed from cart', 'success');
+            }
+        }
+
+        displayCart();
+    </script>
+</body>
+</html>

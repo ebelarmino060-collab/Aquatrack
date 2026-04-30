@@ -1,0 +1,319 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCash Payment - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .gp-wrapper {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .gp-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            max-width: 480px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .gp-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        .gp-header h1 { font-size: 1.2rem; margin-bottom: 4px; }
+        .gp-header .amount {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+        .gp-header .order-label { opacity: .85; font-size: .85rem; }
+
+        .gp-body { padding: 24px; }
+
+        /* Seller GCash Info */
+        .gp-seller-info {
+            background: var(--primary-50);
+            border: 1.5px solid var(--primary-100);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .gp-seller-info .seller-label { font-size: .75rem; color: var(--primary-dark); font-weight: 600;
+                                         text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+        .gp-seller-info .seller-name { font-size: .9rem; font-weight: 600; color: var(--gray-800); margin-bottom: 12px; }
+        .gp-gcash-number {
+            display: inline-block;
+            background: var(--white);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 12px 24px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin: 8px 0;
+        }
+        .gp-qr-container { margin: 16px 0; display: flex; flex-direction: column; align-items: center; }
+        .gp-qr-container img { max-width: 220px; max-height: 220px; border-radius: var(--radius-md);
+                                border: 2px solid var(--gray-200); box-shadow: var(--shadow-sm); }
+        .gp-no-info {
+            background: #fef3c7;
+            border: 1.5px solid #fbbf24;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            font-size: .85rem;
+            color: #92400e;
+            margin-bottom: 20px;
+        }
+
+        /* Steps */
+        .gp-steps { margin-bottom: 20px; }
+        .gp-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: .84rem; color: var(--gray-600); }
+        .gp-step .num { width: 24px; height: 24px; background: var(--primary); color: var(--white); border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700;
+                        flex-shrink: 0; }
+
+        /* Reference Form */
+        .gp-ref-form { background: var(--gray-50); border-radius: var(--radius-md); padding: 20px;
+                       border: 1px solid var(--gray-200); }
+        .gp-ref-form label { display: block; font-size: .82rem; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+        .gp-ref-form input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                              font-size: 1rem; font-weight: 600; letter-spacing: 1.5px; outline: none; font-family: inherit;
+                              box-sizing: border-box; text-align: center; }
+        .gp-ref-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .gp-ref-form .hint { font-size: .72rem; color: var(--gray-400); margin-top: 4px; text-align: center; }
+        .gp-ref-form .gp-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: var(--radius-sm);
+                                font-size: .9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition-fast); }
+        .gp-btn-primary { background: var(--primary); color: var(--white); }
+        .gp-btn-primary:hover { background: var(--primary-dark); }
+        .gp-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* Success state */
+        .gp-success { text-align: center; padding: 24px; }
+        .gp-success .icon { font-size: 3rem; margin-bottom: 12px; }
+        .gp-success h2 { color: var(--success); margin-bottom: 8px; }
+        .gp-success p { color: var(--gray-500); font-size: .85rem; }
+        .gp-success .ref-display { margin: 16px 0; padding: 12px; background: #dcfce7; border-radius: var(--radius-sm);
+                                    font-size: 1rem; font-weight: 700; color: #065f46; letter-spacing: 1px; }
+
+        .gp-alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: .85rem; display: none; }
+        .gp-alert.danger { background: #fee2e2; color: #991b1b; display: block; }
+
+        .gp-footer { padding: 0 24px 24px; text-align: center; }
+        .gp-footer a { color: var(--primary); text-decoration: none; font-size: .85rem; font-weight: 500; }
+        .gp-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div id="alert-container"></div>
+    <div class="gp-wrapper">
+        <div class="gp-card">
+            <div class="gp-header">
+                <p class="order-label">Order <span id="orderLabel">#---</span></p>
+                <h1>GCash Payment</h1>
+                <div class="amount" id="payAmount">₱0.00</div>
+            </div>
+
+            <div class="gp-body" id="mainBody">
+                <div style="text-align:center;padding:40px 0;"><div class="spinner"></div><p class="text-gray" style="margin-top:12px;">Loading seller payment info...</p></div>
+            </div>
+
+            <div class="gp-footer">
+                <a href="orders.html">← Back to My Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'customer') window.location.href = 'login.html';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('order_id');
+
+        if (!orderId) { window.location.href = 'orders.html'; }
+
+        document.getElementById('orderLabel').textContent = '#' + orderId;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+            loadSellerGcash();
+        });
+
+        async function loadSellerGcash() {
+            try {
+                const data = await api.get('/payments/seller-gcash/' + orderId);
+
+                if (!data.success) throw new Error(data.message);
+
+                const seller = data.seller;
+                const order = data.order;
+
+                document.getElementById('payAmount').textContent = '₱' + parseFloat(order.total_amount).toFixed(2);
+
+                // If reference already submitted
+                if (order.gcash_reference) {
+                    showSuccess(order.gcash_reference);
+                    return;
+                }
+
+                let html = '';
+
+                // Show seller GCash info
+                if (seller.gcash_qr) {
+                    html += '<div class="gp-seller-info">';
+                    html += '<div class="seller-label">Send Payment To</div>';
+                    html += '<div class="seller-name">🏪 ' + escHtml(seller.name) + '</div>';
+
+                    const apiBase = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL.replace('/api', '') : 'http://localhost:5000';
+                    html += '<div class="gp-qr-container">';
+                    html += '<p style="font-size:.78rem;color:#0369a1;margin:8px 0 4px;">Scan this QR code in GCash:</p>';
+                    html += '<img src="' + apiBase + seller.gcash_qr + '" alt="GCash QR Code">';
+                    html += '</div>';
+
+                    html += '</div>';
+                } else {
+                    html += '<div class="gp-no-info">';
+                    html += '⚠️ The seller has not set up their GCash payment info yet. ';
+                    html += 'Please contact the seller or choose a different payment method.';
+                    html += '</div>';
+                }
+
+                // Steps
+                html += '<div class="gp-steps">';
+                html += '<div class="gp-step"><span class="num">1</span><span>Open your GCash app and send the exact amount shown above to the seller.</span></div>';
+                html += '<div class="gp-step"><span class="num">2</span><span>After the payment is completed, copy the <strong>GCash Reference Number</strong> from your transaction receipt.</span></div>';
+                html += '<div class="gp-step"><span class="num">3</span><span>Paste the reference number below and submit. The seller will verify your payment.</span></div>';
+                html += '</div>';
+
+                // Reference form
+                html += '<div class="gp-ref-form">';
+                html += '<div id="refAlert" class="gp-alert"></div>';
+                html += '<label>GCash Reference Number</label>';
+                html += '<input type="text" id="gcashRefInput" placeholder="e.g. 1234 5678 9012" maxlength="50">';
+                html += '<div class="hint">Enter the reference number from your GCash transaction</div>';
+                html += '<button class="gp-btn gp-btn-primary" id="submitBtn" onclick="submitReference()">Submit Reference Number</button>';
+                html += '</div>';
+
+                document.getElementById('mainBody').innerHTML = html;
+
+            } catch (e) {
+                document.getElementById('mainBody').innerHTML =
+                    '<div style="text-align:center;padding:40px 20px;">' +
+                    '<div style="font-size:3rem;margin-bottom:12px;">⚠️</div>' +
+                    '<p style="color:var(--gray-500);">' + escHtml(e.message) + '</p>' +
+                    '<a href="orders.html" class="btn btn-primary" style="margin-top:16px;display:inline-block;">View My Orders</a>' +
+                    '</div>';
+            }
+        }
+
+        async function submitReference() {
+            const ref = document.getElementById('gcashRefInput').value.trim();
+            if (!ref) { showAlert('Please enter your GCash reference number.', 'warning'); return; }
+            if (ref.length < 4) { showAlert('Reference number seems too short.', 'warning'); return; }
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Submitting...';
+            btn.disabled = true;
+
+            try {
+                const data = await api.post('/payments/gcash/submit-reference', {
+                    order_id: orderId,
+                    gcash_reference: ref
+                });
+
+                if (data.success) {
+                    showSuccess(ref);
+                } else {
+                    const alertEl = document.getElementById('refAlert');
+                    if (alertEl) { alertEl.className = 'gp-alert danger'; alertEl.textContent = data.message; }
+                    btn.textContent = 'Submit Reference Number';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                const alertEl = document.getElementById('refAlert');
+                if (alertEl) { alertEl.className = 'gp-alert danger'; alertEl.textContent = e.message; }
+                btn.textContent = 'Submit Reference Number';
+                btn.disabled = false;
+            }
+        }
+
+        function showSuccess(ref) {
+            document.getElementById('mainBody').innerHTML =
+                '<div class="gp-success">' +
+                    '<div class="icon">✅</div>' +
+                    '<h2>Reference Submitted!</h2>' +
+                    '<p>Your GCash reference number has been submitted. The seller will verify your payment.</p>' +
+                    '<div class="ref-display">' + escHtml(ref) + '</div>' +
+                    '<p style="font-size:.8rem;color:var(--gray-400);margin-top:12px;">The payment status will be updated once the seller confirms receipt.</p>' +
+                    '<a href="orders.html" class="btn btn-primary" style="margin-top:16px;display:inline-block;text-decoration:none;">View My Orders</a>' +
+                '</div>';
+        }
+
+        function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="width:22px;height:22px;vertical-align:middle;margin-right:4px;"> Aquatrack</div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+</body>
+</html>

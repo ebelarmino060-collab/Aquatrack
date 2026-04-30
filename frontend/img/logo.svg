@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 40" fill="none">
+  <!-- Fish icon — round/chubby pufferfish style -->
+  <g transform="translate(17,20)">
+    <!-- Tail fins (V-shape, left side) -->
+    <path d="M-9,-2 L-15,-8 L-11,-1Z" fill="#6366f1"/>
+    <path d="M-9,2 L-15,8 L-11,1Z" fill="#6366f1"/>
+    <!-- Round body -->
+    <ellipse cx="1" cy="0" rx="11" ry="10" fill="#6366f1"/>
+    <!-- Top fin (small triangle on top) -->
+    <path d="M-2,-10 L0,-15 L3,-10Z" fill="#6366f1"/>
+    <!-- Bottom fin -->
+    <path d="M2,10 L4,14 L7,10Z" fill="#6366f1"/>
+    <!-- Left pectoral fin -->
+    <path d="M-6,3 L-10,7 L-5,6Z" fill="#6366f1"/>
+    <!-- Eye white -->
+    <circle cx="5" cy="-2" r="3.5" fill="white"/>
+    <!-- Pupil -->
+    <circle cx="6.2" cy="-2.2" r="1.8" fill="#6366f1"/>
+    <!-- Eye shine -->
+    <circle cx="5" cy="-3.2" r="0.7" fill="white"/>
+  </g>
+  <!-- "Aquatrack" text -->
+  <text x="36" y="27" font-family="'DM Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#6366f1" letter-spacing="-0.3">Aquatrack</text>
+</svg>

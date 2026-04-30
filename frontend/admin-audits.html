@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Trails - Aquatrack Admin</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+
+        .audit-page { max-width: 1200px; margin: 0 auto; padding: 0 16px 48px; }
+
+        /* Stats row */
+        .audit-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .audit-stat {
+            background: var(--white); border-radius: var(--radius-md); padding: 18px 16px;
+            text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+        }
+        .audit-stat .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .audit-stat .lbl { font-size: .75rem; color: var(--gray-400); margin-top: 2px; }
+
+        /* Filter bar */
+        .audit-filter-bar {
+            background: var(--white); border-radius: var(--radius-md); padding: 14px 18px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .audit-filter-bar input[type="text"] {
+            flex: 1; min-width: 180px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+            padding: 9px 14px; font-size: .85rem; outline: none; font-family: inherit;
+            transition: var(--transition-fast);
+        }
+        .audit-filter-bar input[type="text"]:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+        }
+        .audit-filter-bar input[type="date"],
+        .audit-filter-bar select {
+            border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+            padding: 8px 12px; font-size: .82rem; outline: none; font-family: inherit;
+            transition: var(--transition-fast); background: var(--white); cursor: pointer;
+        }
+        .audit-filter-bar input[type="date"]:focus,
+        .audit-filter-bar select:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+        }
+        .filter-btn {
+            padding: 8px 16px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+            background: var(--white); font-size: .82rem; cursor: pointer; font-family: inherit;
+            transition: var(--transition-fast); color: var(--gray-600); font-weight: 500;
+        }
+        .filter-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+
+        /* Audit cards */
+        .audit-card {
+            background: var(--white); border-radius: var(--radius-md); margin-bottom: 10px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow: hidden;
+            transition: var(--transition-fast);
+        }
+        .audit-card:hover { box-shadow: var(--shadow-md); }
+
+        .audit-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; border-bottom: 1px solid var(--gray-100);
+        }
+        .audit-card-header .user-info { display: flex; align-items: center; gap: 10px; }
+        .audit-card-header .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--primary-50);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; font-weight: 700; color: var(--primary); flex-shrink: 0;
+        }
+        .audit-card-header .user-name { font-weight: 600; font-size: .9rem; color: var(--gray-800); }
+        .audit-card-header .user-email { font-size: .75rem; color: var(--gray-400); }
+        .audit-card-header .audit-time { text-align: right; }
+        .audit-card-header .audit-date { font-size: .78rem; color: var(--gray-500); font-weight: 500; }
+        .audit-card-header .audit-hour { font-size: .7rem; color: var(--gray-400); }
+
+        .audit-card-body { padding: 14px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .audit-action {
+            font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+            padding: 4px 12px; border-radius: var(--radius-full);
+        }
+        .act-login     { background: #dbeafe; color: #1e40af; }
+        .act-register  { background: #d1fae5; color: #065f46; }
+        .act-order     { background: #fef3c7; color: #92400e; }
+        .act-payment   { background: #e0e7ff; color: #3730a3; }
+        .act-product   { background: #fce7f3; color: #9d174d; }
+        .act-status    { background: #f3e8ff; color: #6b21a8; }
+        .act-refund    { background: #fee2e2; color: #991b1b; }
+        .act-default   { background: var(--gray-100); color: var(--gray-600); }
+
+        .audit-details {
+            font-size: .82rem; color: var(--gray-600); flex: 1; min-width: 0;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+
+        .audit-card-footer {
+            padding: 8px 18px; background: var(--gray-50); border-top: 1px solid var(--gray-100);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .audit-card-footer .meta { font-size: .72rem; color: var(--gray-400); display: flex; gap: 16px; }
+        .audit-card-footer .meta span { display: flex; align-items: center; gap: 4px; }
+
+        .audit-empty { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+        .audit-empty .icon { font-size: 3rem; margin-bottom: 12px; }
+
+        .audit-count-label { font-size: .82rem; color: var(--gray-400); margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="dashboard.html">Dashboard</a> <span>/</span> <span>Audits</span></div>
+            <h1>📋 Audit Trails</h1>
+            <p style="color: var(--gray-500); font-size: .9rem; margin-top: 4px;">Track all user activities and system events</p>
+        </div>
+    </div>
+
+    <div class="audit-page">
+        <div id="alert-container"></div>
+
+        <!-- Stats -->
+        <div class="audit-stats" id="auditStats">
+            <div class="audit-stat">
+                <div class="num" id="statTotal">0</div>
+                <div class="lbl">Total Events</div>
+            </div>
+            <div class="audit-stat">
+                <div class="num" id="statToday">0</div>
+                <div class="lbl">Today</div>
+            </div>
+            <div class="audit-stat">
+                <div class="num" id="statUsers">0</div>
+                <div class="lbl">Active Users</div>
+            </div>
+            <div class="audit-stat">
+                <div class="num" id="statActions">0</div>
+                <div class="lbl">Action Types</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="audit-filter-bar">
+            <input type="text" id="searchInput" placeholder="Search by user, action, or details...">
+            <select id="actionFilter" onchange="renderAudits()">
+                <option value="">All Actions</option>
+            </select>
+            <input type="date" id="dateFrom" title="From date">
+            <input type="date" id="dateTo" title="To date">
+            <button class="filter-btn" onclick="clearFilters()">Clear</button>
+        </div>
+
+        <!-- Audit list -->
+        <div class="audit-count-label" id="countLabel"></div>
+        <div id="audits-container"><div class="spinner"></div></div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+        });
+
+        var user = api.getUser();
+        if (!user || user.role !== 'admin') window.location.href = 'dashboard.html';
+
+        let allAudits = [];
+
+        function getDefaultDateFrom() {
+            const d = new Date();
+            d.setDate(d.getDate() - 3);
+            return d.toISOString().split('T')[0];
+        }
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function initFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            document.getElementById('dateFrom').addEventListener('change', renderAudits);
+            document.getElementById('dateTo').addEventListener('change', renderAudits);
+            document.getElementById('searchInput').addEventListener('input', renderAudits);
+        }
+
+        function clearFilters() {
+            document.getElementById('dateFrom').value = getDefaultDateFrom();
+            document.getElementById('dateTo').value = getTodayStr();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('actionFilter').value = '';
+            renderAudits();
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTime(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getActionClass(action) {
+            if (!action) return 'act-default';
+            const a = action.toLowerCase();
+            if (a.includes('login') || a.includes('logout')) return 'act-login';
+            if (a.includes('register')) return 'act-register';
+            if (a.includes('order') || a.includes('cancel')) return 'act-order';
+            if (a.includes('payment') || a.includes('gcash')) return 'act-payment';
+            if (a.includes('product') || a.includes('stock')) return 'act-product';
+            if (a.includes('status') || a.includes('update')) return 'act-status';
+            if (a.includes('refund')) return 'act-refund';
+            return 'act-default';
+        }
+
+        function getInitials(name) {
+            if (!name) return '?';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function escHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function tryParseDetails(details) {
+            if (!details) return '';
+            try {
+                const obj = JSON.parse(details);
+                return Object.entries(obj).map(([k, v]) => k.replace(/_/g, ' ') + ': ' + v).join(' · ');
+            } catch (e) {
+                return details;
+            }
+        }
+
+        async function loadAudits() {
+            const container = document.getElementById('audits-container');
+            let data;
+            try {
+                data = await api.get('/audits');
+            } catch (e) {
+                container.innerHTML = '<div class="audit-empty"><div class="icon">⚠️</div><p>Error loading audits: ' + (e.message || e) + '</p></div>';
+                return;
+            }
+
+            if (!data || !data.success) {
+                container.innerHTML = '<div class="audit-empty"><div class="icon">⚠️</div><p>Error loading audits</p></div>';
+                return;
+            }
+            allAudits = data.audits || [];
+            populateActionFilter();
+            updateStats();
+            renderAudits();
+        }
+
+        function populateActionFilter() {
+            const actions = [...new Set(allAudits.map(a => a.action).filter(Boolean))].sort();
+            const select = document.getElementById('actionFilter');
+            select.innerHTML = '<option value="">All Actions</option>' +
+                actions.map(a => '<option value="' + escHtml(a) + '">' + escHtml(a.replace(/_/g, ' ')) + '</option>').join('');
+        }
+
+        function updateStats() {
+            const today = new Date(); today.setHours(0,0,0,0);
+            const todayCount = allAudits.filter(a => new Date(a.created_at) >= today).length;
+            const uniqueUsers = new Set(allAudits.map(a => a.username || a.email || 'system')).size;
+            const uniqueActions = new Set(allAudits.map(a => a.action)).size;
+
+            document.getElementById('statTotal').textContent = allAudits.length;
+            document.getElementById('statToday').textContent = todayCount;
+            document.getElementById('statUsers').textContent = uniqueUsers;
+            document.getElementById('statActions').textContent = uniqueActions;
+        }
+
+        function renderAudits() {
+            const container = document.getElementById('audits-container');
+            let filtered = [...allAudits];
+
+            // Date filters
+            const fromVal = document.getElementById('dateFrom').value;
+            const toVal = document.getElementById('dateTo').value;
+            if (fromVal) {
+                const from = new Date(fromVal); from.setHours(0,0,0,0);
+                filtered = filtered.filter(a => new Date(a.created_at) >= from);
+            }
+            if (toVal) {
+                const to = new Date(toVal); to.setHours(23,59,59,999);
+                filtered = filtered.filter(a => new Date(a.created_at) <= to);
+            }
+
+            // Action filter
+            const actionVal = document.getElementById('actionFilter').value;
+            if (actionVal) {
+                filtered = filtered.filter(a => a.action === actionVal);
+            }
+
+            // Search
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (query) {
+                filtered = filtered.filter(a => {
+                    return (a.username || '').toLowerCase().includes(query) ||
+                           (a.email || '').toLowerCase().includes(query) ||
+                           (a.action || '').toLowerCase().includes(query) ||
+                           (a.details || '').toLowerCase().includes(query) ||
+                           (a.ip_address || '').includes(query);
+                });
+            }
+
+            // Count label
+            document.getElementById('countLabel').textContent = 'Showing ' + filtered.length + ' of ' + allAudits.length + ' events';
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="audit-empty"><div class="icon">📋</div><p>No audit records found for the current filters</p></div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(function(a) {
+                const userName = a.username || a.email || 'System';
+                const initials = getInitials(userName);
+                const actionCls = getActionClass(a.action);
+                const actionLabel = (a.action || 'unknown').replace(/_/g, ' ');
+                const details = tryParseDetails(a.details);
+                const dateStr = formatDate(a.created_at);
+                const timeStr = formatTime(a.created_at);
+
+                return '<div class="audit-card">' +
+                    '<div class="audit-card-header">' +
+                        '<div class="user-info">' +
+                            '<div class="user-avatar">' + escHtml(initials) + '</div>' +
+                            '<div>' +
+                                '<div class="user-name">' + escHtml(userName) + '</div>' +
+                                '<div class="user-email">' + escHtml(a.email || '') + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="audit-time">' +
+                            '<div class="audit-date">' + dateStr + '</div>' +
+                            '<div class="audit-hour">' + timeStr + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="audit-card-body">' +
+                        '<span class="audit-action ' + actionCls + '">' + escHtml(actionLabel) + '</span>' +
+                        '<span class="audit-details" title="' + escHtml(details) + '">' + escHtml(details) + '</span>' +
+                    '</div>' +
+                    '<div class="audit-card-footer">' +
+                        '<div class="meta">' +
+                            '<span>🆔 #' + a.id + '</span>' +
+                            (a.ip_address ? '<span>🌐 ' + escHtml(a.ip_address) + '</span>' : '') +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() { initFilters(); loadAudits(); });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+</body>
+</html>

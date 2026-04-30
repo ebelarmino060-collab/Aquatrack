@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <g transform="translate(16,16)">
+    <!-- Tail fins -->
+    <path d="M-7,-2 L-12,-7 L-9,-1Z" fill="#6366f1"/>
+    <path d="M-7,2 L-12,7 L-9,1Z" fill="#6366f1"/>
+    <!-- Round body -->
+    <ellipse cx="1" cy="0" rx="9" ry="8.5" fill="#6366f1"/>
+    <!-- Top fin -->
+    <path d="M-1,-8.5 L1,-12 L3,-8.5Z" fill="#6366f1"/>
+    <!-- Bottom fin -->
+    <path d="M2,8.5 L3.5,11.5 L5.5,8.5Z" fill="#6366f1"/>
+    <!-- Eye -->
+    <circle cx="4.5" cy="-1.5" r="3" fill="white"/>
+    <circle cx="5.5" cy="-1.8" r="1.5" fill="#6366f1"/>
+    <circle cx="4.2" cy="-2.6" r="0.6" fill="white"/>
+  </g>
+</svg>

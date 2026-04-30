@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .product-detail-wrapper {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            padding: 0;
+            margin-bottom: 32px;
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            margin-bottom: 0;
+            padding: 0;
+        }
+        .pd-image-col {
+            position: relative;
+            min-height: 420px;
+            background: linear-gradient(160deg, var(--primary-50), #f5f3ff);
+        }
+        .pd-image-col img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pd-image-col .pd-no-img {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 5rem;
+        }
+        .pd-info-col {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .pd-info-col h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin: 0;
+        }
+        .price-box {
+            background: var(--primary-50);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            border: 1px solid var(--primary-100);
+            display: inline-block;
+        }
+        .price-box .product-price-large { margin: 0; }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .meta-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: .84rem;
+            color: var(--gray-600);
+        }
+        .meta-chip span:first-child { font-size: 1.1rem; flex-shrink: 0; }
+        .meta-chip strong { color: var(--gray-800); }
+        .description-box {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            border: 1px solid var(--gray-100);
+        }
+        .description-box h3 { font-size: .88rem; font-weight: 600; margin: 0 0 8px; color: var(--gray-700); }
+        .description-box p { font-size: .84rem; color: var(--gray-500); line-height: 1.7; margin: 0; }
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qty-row label { font-size: .88rem; font-weight: 600; color: var(--gray-700); white-space: nowrap; }
+        .qty-row .unit-label { font-size: .85rem; color: var(--gray-400); font-weight: 500; }
+        .pd-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .pd-actions .btn { flex: 1; padding: 14px 20px; font-size: .92rem; font-weight: 700; border-radius: var(--radius-md); }
+        .seller-info {
+            border-radius: var(--radius-lg);
+        }
+
+        @media (max-width: 768px) {
+            .product-detail { grid-template-columns: 1fr; }
+            .pd-image-col { min-height: 260px; }
+            .pd-info-col { padding: 24px; }
+            .meta-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <span>/</span>
+                <a href="products.html">Products</a> <span>/</span>
+                <span id="breadcrumbName">Details</span>
+            </div>
+            <h1 id="pageTitle">Product Details</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 48px;">
+        <div id="alert-container"></div>
+        <div id="productDetail">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="height:20px;width:auto;"></div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        let currentProduct = null;
+
+        async function loadProduct() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+
+            if (!productId) {
+                document.getElementById('productDetail').innerHTML =
+                    '<div class="text-center" style="padding:48px"><p class="text-danger">Product not found</p></div>';
+                return;
+            }
+
+            try {
+                const response = await api.get('/products/' + productId);
+
+                if (response.success && response.product) {
+                    currentProduct = response.product;
+                    document.getElementById('breadcrumbName').textContent = currentProduct.name;
+                    document.getElementById('pageTitle').textContent = currentProduct.name;
+                    document.title = currentProduct.name + ' - Aquatrack';
+                    displayProduct(response.product);
+                } else {
+                    document.getElementById('productDetail').innerHTML =
+                        '<div class="text-center" style="padding:48px"><p class="text-danger">Product not found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading product:', error);
+                document.getElementById('productDetail').innerHTML =
+                    '<div class="text-center" style="padding:48px"><p class="text-danger">Error loading product</p></div>';
+            }
+        }
+
+        function displayProduct(product) {
+            const user = api.getUser();
+            const isCustomer = user && user.role === 'customer';
+            const isSeller = user && user.id === product.seller_id;
+
+            var imgHtml = product.image
+                ? '<img src="' + API_BASE_URL.replace('/api', '') + product.image + '" alt="' + product.name + '">'
+                : '<div class="pd-no-img">🐟</div>';
+
+            var html = '<div class="product-detail-wrapper"><div class="product-detail" style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0">' +
+                '<div class="pd-image-col">' + imgHtml + '</div>' +
+                '<div class="pd-info-col" style="display:flex;flex-direction:column;gap:18px;padding:32px">' +
+                    '<h1>' + product.name + '</h1>' +
+                    '<div class="price-box"><div class="product-price-large">\u20B1' + parseFloat(product.price).toFixed(2) + '</div></div>' +
+                    '<div class="meta-grid">' +
+                        '<div class="meta-chip"><span>\uD83D\uDCE6</span><span><strong>' + product.quantity + ' ' + product.unit + '</strong> available</span></div>' +
+                        '<div class="meta-chip"><span>\uD83D\uDCCD</span><span>' + (product.location || 'N/A') + '</span></div>' +
+                        '<div class="meta-chip"><span>\uD83D\uDCC5</span><span>' + (product.catch_date ? formatDate(product.catch_date) : 'N/A') + '</span></div>' +
+                        '<div class="meta-chip">' + getStatusBadge(product.status) + '</div>' +
+                    '</div>';
+
+            if (product.description) {
+                html += '<div class="description-box"><h3>Description</h3><p>' + product.description + '</p></div>';
+            }
+
+            if (product.category) {
+                html += '<div><span class="badge badge-primary" style="font-size:.78rem;padding:5px 14px">' + product.category + '</span></div>';
+            }
+
+            // Customer: quantity + buy buttons
+            if (isCustomer && product.status === 'available' && product.quantity > 0) {
+                html += '<div class="qty-row">' +
+                    '<label>Quantity:</label>' +
+                    '<button class="quantity-btn" onclick="decreaseQuantity()">\u2212</button>' +
+                    '<input type="number" id="quantity" class="quantity-input form-control" value="1" min="1" max="' + product.quantity + '">' +
+                    '<button class="quantity-btn" onclick="increaseQuantity()">+</button>' +
+                    '<span class="unit-label">' + product.unit + '</span>' +
+                '</div>' +
+                '<div class="pd-actions">' +
+                    '<button class="btn btn-primary" onclick="addToCart()">\uD83D\uDED2 Add to Cart</button>' +
+                    '<button class="btn btn-success" onclick="buyNow()">Buy Now</button>' +
+                '</div>';
+            }
+
+            if (!user) {
+                html += '<div style="margin-top:8px"><a href="login.html" class="btn btn-primary btn-lg">Login to Purchase</a></div>';
+            }
+
+            if (isSeller) {
+                html += '<div class="pd-actions">' +
+                    '<button class="btn btn-secondary" onclick="window.location.href=\'edit-product.html?id=' + product.id + '\'">\u270F\uFE0F Edit Product</button>' +
+                '</div>';
+            }
+
+            html += '</div></div></div>'; // close pd-info-col, product-detail, wrapper
+
+            // Seller info card
+            html += '<div class="seller-info">' +
+                '<h3>\uD83C\uDFEA Seller Information</h3>' +
+                '<p><strong>Seller:</strong> ' + (product.seller_name || 'Unknown') + '</p>' +
+                (product.seller_phone ? '<p><strong>Contact:</strong> ' + product.seller_phone + '</p>' : '') +
+            '</div>';
+
+            document.getElementById('productDetail').innerHTML = html;
+        }
+
+        function increaseQuantity() {
+            var input = document.getElementById('quantity');
+            var max = parseFloat(input.max);
+            var current = parseFloat(input.value);
+            if (current < max) input.value = current + 1;
+        }
+
+        function decreaseQuantity() {
+            var input = document.getElementById('quantity');
+            var current = parseFloat(input.value);
+            if (current > 1) input.value = current - 1;
+        }
+
+        function addToCart() {
+            var quantity = parseFloat(document.getElementById('quantity').value);
+            if (typeof window.addProductToCart === 'function') {
+                window.addProductToCart(currentProduct, quantity);
+            } else {
+                try {
+                    var productForCart = {
+                        id: currentProduct.id || currentProduct.product_id || currentProduct._id,
+                        name: currentProduct.name || currentProduct.title || 'Unknown Product',
+                        price: parseFloat(currentProduct.price) || 0,
+                        unit: currentProduct.unit || 'pcs',
+                        seller_id: currentProduct.seller_id || currentProduct.user_id || null,
+                        image: currentProduct.image || null
+                    };
+                    cart.addItem(productForCart, quantity);
+                    showAlert('Added ' + quantity + ' ' + productForCart.unit + ' of ' + productForCart.name + ' to cart!', 'success');
+                    updateNavigation();
+                } catch (err) {
+                    console.error('Add to cart error:', err);
+                    showAlert('Failed to add to cart', 'danger');
+                }
+            }
+        }
+
+        function buyNow() {
+            var quantity = parseFloat(document.getElementById('quantity').value);
+            cart.clearCart();
+            cart.addItem(currentProduct, quantity);
+            window.location.href = 'checkout.html';
+        }
+
+        loadProduct();
+    </script>
+</body>
+</html>

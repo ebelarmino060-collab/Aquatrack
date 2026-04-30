@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .verification-container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+        }
+
+        .verification-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-radius: 18px;
+            padding: 44px 28px;
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        .verification-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .verification-icon.success {
+            animation: zoomIn 0.6s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .verification-icon.error {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .verification-card h1 {
+            font-size: 1.6rem;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .verification-card p {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .status-message {
+            margin: 28px 0;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            animation: slideDown 0.3s ease;
+        }
+
+        .status-message.success {
+            background: var(--success-light);
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .status-message.error {
+            background: var(--danger-light);
+            color: #7f1d1d;
+            border-left: 4px solid var(--danger);
+        }
+
+        .status-message.pending {
+            background: var(--info-light);
+            color: #0c4a6e;
+            border-left: 4px solid var(--info);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-50);
+        }
+
+        .loading-dots {
+            display: inline-block;
+            margin-left: 4px;
+        }
+
+        .loading-dots > span {
+            animation: blink 1.4s infinite;
+            margin: 0 2px;
+        }
+
+        .loading-dots > span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots > span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .verification-card {
+                padding: 32px 20px;
+            }
+
+            .verification-card h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="verification-container">
+        <div class="verification-card">
+            <div class="verification-icon" id="icon">⏳</div>
+            <h1 id="title">Verifying Email...</h1>
+            <p id="subtitle">Please wait while we verify your email address.</p>
+            <div class="status-message pending" id="statusMessage">
+                <span class="spinner"></span>Verification in progress<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+            </div>
+
+            <div class="button-group" id="buttonGroup" style="display: none;">
+                <a href="login.html" class="btn btn-primary">Go to Login</a>
+                <a href="index.html" class="btn btn-outline">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const icon = document.getElementById('icon');
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+        const statusMessage = document.getElementById('statusMessage');
+        const buttonGroup = document.getElementById('buttonGroup');
+
+        if (!token) {
+            handleError('No verification token provided. Please check the link in your email.');
+            return;
+        }
+
+        // Verify email
+        verifyEmail();
+
+        async function verifyEmail() {
+            try {
+                const response = await api.get(`/auth/verify-email/${token}`);
+
+                if (response.success) {
+                    handleSuccess();
+                } else {
+                    handleError(response.message || 'Email verification failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                handleError(error.message || 'An error occurred during verification.');
+            }
+        }
+
+        function handleSuccess() {
+            icon.textContent = '✅';
+            icon.classList.add('success');
+            title.textContent = 'Email Verified!';
+            subtitle.textContent = 'Your email has been successfully verified. You can now log in to your account.';
+            
+            statusMessage.className = 'status-message success';
+            statusMessage.innerHTML = '✅ Email verified successfully! Redirecting to login in 3 seconds...';
+            
+            buttonGroup.style.display = 'flex';
+
+            // Auto-redirect to login after 3 seconds
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 3000);
+        }
+
+        function handleError(message) {
+            icon.textContent = '❌';
+            icon.classList.add('error');
+            title.textContent = 'Verification Failed';
+            subtitle.textContent = message;
+            
+            statusMessage.className = 'status-message error';
+            statusMessage.innerHTML = '❌ ' + message;
+            
+            buttonGroup.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

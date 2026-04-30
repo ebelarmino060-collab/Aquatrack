@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - Aquatrack</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <span>/</span>
+                <a href="orders.html">Orders</a> <span>/</span>
+                <span>Details</span>
+            </div>
+            <h1>Order Details</h1>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: var(--space-2xl);">
+        <div style="margin-bottom: var(--space-md);">
+            <button onclick="window.history.back()" class="btn btn-ghost">← Back</button>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div id="orderContainer">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        let orderId = null;
+
+        async function loadOrder() {
+            const urlParams = new URLSearchParams(window.location.search);
+            orderId = urlParams.get('id');
+            if (!orderId) {
+                showAlert('Order not found', 'danger');
+                setTimeout(() => window.history.back(), 2000);
+                return;
+            }
+            try {
+                const response = await api.get(`/orders/${orderId}`);
+                if (response.success && response.order) {
+                    displayOrder(response.order);
+                } else {
+                    showAlert('Order not found', 'danger');
+                    setTimeout(() => window.history.back(), 2000);
+                }
+            } catch (error) {
+                showAlert('Error loading order', 'danger');
+                setTimeout(() => window.history.back(), 2000);
+            }
+        }
+
+        async function displayOrder(order) {
+            let transactionInfo = '';
+            try {
+                const txnResponse = await api.get(`/orders/${order.id}/transaction`);
+                if (txnResponse.success && txnResponse.transaction) {
+                    const txn = txnResponse.transaction;
+                    if (txn.transaction_number) {
+                        transactionInfo += `
+                            <div class="info-row">
+                                <span class="info-label">Transaction Ref</span>
+                                <span class="txn-ref">${txn.transaction_number}</span>
+                            </div>
+                        `;
+                    }
+                    if (txn.notes) {
+                        transactionInfo += `
+                            <div class="info-row">
+                                <span class="info-label">Payment Notes</span>
+                                <span class="info-value">${txn.notes}</span>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (err) {
+                console.log('Could not fetch transaction details:', err);
+            }
+
+            const orderHTML = `
+                <div class="info-grid">
+                    <div class="card">
+                        <div class="flex justify-between align-center" style="margin-bottom: var(--space-md);">
+                            <h3 style="margin: 0;">Order #${order.id}</h3>
+                            ${order.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder(${order.id})">Cancel Order</button>` : ''}
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Order Date</span>
+                            <span class="info-value">${new Date(order.created_at).toLocaleString()}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Status</span>
+                            <span>${getOrderStatusBadge(order.status)}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Payment Status</span>
+                            <span>${getPaymentStatusBadge(order.payment_status)}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Payment Method</span>
+                            <span class="info-value">${formatPaymentMethod(order.payment_method)}</span>
+                        </div>
+                        ${transactionInfo}
+                        <div class="info-row">
+                            <span class="info-label">Total Amount</span>
+                            <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">${formatCurrency(order.total_amount)}</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: var(--space-md);">📍 Delivery Information</h3>
+                        <div class="info-row">
+                            <span class="info-label">Address</span>
+                            <span class="info-value" style="text-align: right; max-width: 60%;">${order.shipping_address || 'N/A'}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Contact Number</span>
+                            <span class="info-value">${order.contact_number || 'N/A'}</span>
+                        </div>
+                        ${order.notes ? `
+                        <div class="info-row">
+                            <span class="info-label">Notes</span>
+                            <span class="info-value">${order.notes}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--space-md);">Order Items</h3>
+                    <div class="table-container" style="border: none; box-shadow: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;"></th>
+                                    <th>Product</th>
+                                    <th>Seller</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${order.items && order.items.length > 0 ? order.items.map(item => `
+                                    <tr>
+                                        <td><div style="width:50px;height:50px;border-radius:8px;overflow:hidden;background:var(--primary-50,#f0fdfa);display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;">${item.product_image ? '<img src="' + API_BASE_URL.replace('/api','') + item.product_image + '" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-size:1.5rem;">🐟</span>'}</div></td>
+                                        <td><strong>${item.product_name || 'Unknown Product'}</strong></td>
+                                        <td>${item.seller_name || 'N/A'}</td>
+                                        <td>${formatCurrency(item.price)}</td>
+                                        <td>${item.quantity} ${item.unit || ''}</td>
+                                        <td><strong>${formatCurrency(item.price * item.quantity)}</strong></td>
+                                    </tr>
+                                `).join('') : '<tr><td colspan="5" class="text-center">No items found</td></tr>'}
+                                <tr style="font-weight: 700;">
+                                    <td colspan="5" style="text-align: right;">Total:</td>
+                                    <td style="color: var(--primary); font-size: 1.1rem;">${formatCurrency(order.total_amount)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('orderContainer').innerHTML = orderHTML;
+        }
+
+        function getOrderStatusBadge(status) {
+            const badges = { 'pending': '<span class="badge badge-warning">Pending</span>', 'processing': '<span class="badge badge-primary">Processing</span>', 'shipped': '<span class="badge badge-primary">Shipped</span>', 'delivered': '<span class="badge badge-success">Delivered</span>', 'cancelled': '<span class="badge badge-danger">Cancelled</span>' };
+            return badges[status] || `<span class="badge badge-secondary">${status}</span>`;
+        }
+
+        function getPaymentStatusBadge(status) {
+            const badges = { 'pending': '<span class="badge badge-warning">Pending</span>', 'unpaid': '<span class="badge badge-warning">Unpaid</span>', 'paid': '<span class="badge badge-success">Paid</span>', 'failed': '<span class="badge badge-danger">Failed</span>' };
+            return badges[status] || `<span class="badge badge-secondary">${status}</span>`;
+        }
+
+        function formatPaymentMethod(method) {
+            const methods = { 'cod': '💵 Cash on Delivery', 'bank_transfer': '🏦 Bank Transfer', 'gcash': '💳 GCash', 'paymaya': '📱 PayMaya' };
+            return methods[method] || method;
+        }
+
+        async function cancelOrder(id) {
+            if (!confirm('Are you sure you want to cancel this order?')) return;
+            try {
+                const response = await api.put(`/orders/${id}/cancel`);
+                if (response.success) {
+                    showAlert('Order cancelled successfully', 'success');
+                    setTimeout(() => loadOrder(), 800);
+                } else {
+                    showAlert(response.message || 'Failed to cancel order', 'danger');
+                }
+            } catch (err) {
+                showAlert(err.message || 'Error cancelling order', 'danger');
+            }
+        }
+
+        loadOrder();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="width:22px;height:22px;vertical-align:middle;margin-right:4px;"> Aquatrack</div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

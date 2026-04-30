@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCash Settings - Aquatrack Seller Center</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: var(--gray-50); }
+        .main-content { min-height: 100vh; display: flex; flex-direction: column; }
+        .gc-page { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; flex: 1; }
+        .gc-page h1 { font-size: 1.4rem; font-weight: 700; margin: 24px 0 6px; color: var(--gray-800); }
+        .gc-page .subtitle { font-size: .85rem; color: var(--gray-500); margin-bottom: 24px; }
+
+        .gc-card { background: var(--white); border-radius: var(--radius-md); padding: 24px;
+                   box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 20px; }
+        .gc-card h3 { font-size: 1rem; font-weight: 700; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
+                      padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); }
+
+        .gc-field { margin-bottom: 16px; }
+        .gc-field label { display: block; font-size: .82rem; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+        .gc-field input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+                          font-size: .88rem; outline: none; font-family: inherit; transition: var(--transition-fast); box-sizing: border-box; }
+        .gc-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+        .gc-field .hint { font-size: .73rem; color: var(--gray-400); margin-top: 4px; }
+
+        .gc-btn { padding: 10px 24px; border: none; border-radius: var(--radius-sm); font-size: .85rem;
+                  font-weight: 600; cursor: pointer; transition: var(--transition-fast); font-family: inherit;
+                  display: inline-flex; align-items: center; gap: 6px; }
+        .gc-btn-primary { background: var(--primary); color: var(--white); }
+        .gc-btn-primary:hover { background: var(--primary-dark); }
+        .gc-btn-danger { background: var(--white); border: 1.5px solid var(--danger); color: var(--danger); }
+        .gc-btn-danger:hover { background: #fef2f2; }
+        .gc-btn-ghost { background: var(--gray-50); color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+        .gc-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+        .gc-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .gc-alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: .85rem;
+                    font-weight: 500; display: none; }
+        .gc-alert.success { background: #dcfce7; color: #065f46; display: block; }
+        .gc-alert.danger { background: #fee2e2; color: #991b1b; display: block; }
+        .gc-alert.info { background: #e0e7ff; color: #3730a3; display: block; }
+
+        /* QR Preview */
+        .qr-preview { margin: 12px 0; text-align: center; }
+        .qr-preview img { max-width: 240px; max-height: 240px; border-radius: var(--radius-md); border: 2px solid var(--gray-200);
+                          box-shadow: var(--shadow-sm); }
+        .qr-placeholder { width: 200px; height: 200px; margin: 0 auto; background: var(--gray-50); border: 2px dashed var(--gray-300);
+                           border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center;
+                           justify-content: center; color: var(--gray-400); font-size: .82rem; }
+        .qr-placeholder .icon { font-size: 2.5rem; margin-bottom: 8px; opacity: .4; }
+
+        .upload-area { margin: 12px 0; }
+        .upload-area input[type="file"] { display: none; }
+        .upload-label { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--primary-50);
+                        color: var(--primary); border: 1.5px dashed var(--primary-100); border-radius: var(--radius-sm);
+                        cursor: pointer; font-size: .82rem; font-weight: 600; transition: var(--transition-fast); }
+        .upload-label:hover { background: var(--primary-100); }
+
+        .gc-status { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--radius-sm);
+                     margin-bottom: 16px; font-size: .85rem; }
+        .gc-status.configured { background: #dcfce7; color: #065f46; }
+        .gc-status.not-configured { background: #fef3c7; color: #92400e; }
+
+        .gc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">
+                <img src="img/logo.svg" alt="Aquatrack">
+                <span>Aquatrack</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+        <div class="sidebar-content">
+            <ul class="sidebar-menu" id="sidebarMenu"></ul>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <button class="navbar-toggle" id="sidebarToggleMobile" aria-label="Toggle navigation">☰</button>
+                <a href="index.html" class="navbar-brand"><img src="img/logo.svg" alt="Aquatrack"></a>
+                <ul class="navbar-menu" id="navbarMenu"></ul>
+            </div>
+        </nav>
+
+    <div class="gc-page">
+        <h1>💳 GCash Payment Settings</h1>
+        <p class="subtitle">Set up your GCash information so buyers can send you payments directly.</p>
+
+        <div id="alertBox" class="gc-alert"></div>
+
+        <!-- Status -->
+        <div id="statusBar" class="gc-status not-configured">
+            ⚠️ GCash is not yet configured. Upload your QR code below.
+        </div>
+
+        <!-- GCash QR Code -->
+        <div class="gc-card">
+            <h3>📷 GCash QR Code</h3>
+            <p style="font-size:.82rem;color:var(--gray-500);margin:0 0 16px;">
+                Upload a screenshot of your GCash QR code. Buyers can scan this to pay you directly.
+            </p>
+            <div class="qr-preview" id="qrPreview">
+                <div class="qr-placeholder">
+                    <div class="icon">📷</div>
+                    <span>No QR code uploaded</span>
+                </div>
+            </div>
+            <div class="upload-area">
+                <input type="file" id="qrFileInput" accept="image/*" onchange="uploadQrCode(this)">
+                <label for="qrFileInput" class="upload-label">📤 Upload QR Code Image</label>
+            </div>
+            <div class="gc-actions" id="qrActions" style="display:none;">
+                <button class="gc-btn gc-btn-danger" onclick="deleteQrCode()">🗑️ Remove QR Code</button>
+            </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="gc-card">
+            <h3>ℹ️ How It Works</h3>
+            <div style="font-size:.84rem;color:var(--gray-600);line-height:1.7;">
+                <p><strong>1.</strong> Upload your GCash QR code above.</p>
+                <p><strong>2.</strong> When a buyer selects GCash as payment during checkout, they will see your GCash details.</p>
+                <p><strong>3.</strong> The buyer sends the payment to your GCash and enters their reference number in the system.</p>
+                <p><strong>4.</strong> You will see the reference number on your orders page and can verify it in your GCash app.</p>
+                <p><strong>5.</strong> Once verified, update the payment status to <strong>Paid</strong> in the system.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const user = api.getUser();
+        if (!user || user.role !== 'fishermen') window.location.href = 'dashboard.html';
+
+        let currentSettings = { gcash_qr: '' };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            updateSidebar();
+            loadSettings();
+        });
+
+        async function loadSettings() {
+            try {
+                const data = await api.get('/users/gcash-settings');
+                if (data.success) {
+                    currentSettings = { gcash_qr: data.gcash_qr || '' };
+
+                    if (currentSettings.gcash_qr) {
+                        showQrPreview(currentSettings.gcash_qr);
+                        document.getElementById('qrActions').style.display = 'flex';
+                    }
+
+                    updateStatus();
+                }
+            } catch (e) {
+                showAlert('Error loading settings: ' + e.message, 'danger');
+            }
+        }
+
+        function updateStatus() {
+            const bar = document.getElementById('statusBar');
+            if (currentSettings.gcash_qr) {
+                bar.className = 'gc-status configured';
+                bar.innerHTML = '✅ GCash QR code is configured. Buyers can scan it during checkout.';
+            } else {
+                bar.className = 'gc-status not-configured';
+                bar.innerHTML = '⚠️ GCash is not yet configured. Upload your QR code below.';
+            }
+        }
+
+        function showQrPreview(path) {
+            const apiBase = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL.replace('/api', '') : 'http://localhost:5000';
+            document.getElementById('qrPreview').innerHTML =
+                '<img src="' + apiBase + path + '" alt="GCash QR Code" onerror="this.outerHTML=\'<div class=qr-placeholder><div class=icon>⚠️</div><span>Failed to load QR</span></div>\'">';
+        }
+
+        function showAlert(msg, type) {
+            const el = document.getElementById('alertBox');
+            el.className = 'gc-alert ' + type;
+            el.textContent = msg;
+            setTimeout(function() { el.className = 'gc-alert'; el.textContent = ''; }, 5000);
+        }
+
+        async function uploadQrCode(input) {
+            if (!input.files || !input.files[0]) return;
+
+            const file = input.files[0];
+            if (file.size > 5 * 1024 * 1024) {
+                showAlert('File too large. Maximum 5MB.', 'danger');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('gcash_qr', file);
+
+            try {
+                const token = api.getToken();
+                const resp = await fetch(API_BASE_URL + '/users/gcash-qr', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token },
+                    body: formData
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    currentSettings.gcash_qr = data.gcash_qr;
+                    showQrPreview(data.gcash_qr);
+                    document.getElementById('qrActions').style.display = 'flex';
+                    updateStatus();
+                    showAlert('QR code uploaded successfully!', 'success');
+                } else {
+                    showAlert(data.message || 'Failed to upload QR code', 'danger');
+                }
+            } catch (e) {
+                showAlert(e.message || 'Error uploading QR code', 'danger');
+            }
+
+            input.value = '';
+        }
+
+        async function deleteQrCode() {
+            if (!confirm('Remove your GCash QR code?')) return;
+
+            try {
+                const token = api.getToken();
+                const resp = await fetch(API_BASE_URL + '/users/gcash-qr', {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    currentSettings.gcash_qr = '';
+                    document.getElementById('qrPreview').innerHTML =
+                        '<div class="qr-placeholder"><div class="icon">📷</div><span>No QR code uploaded</span></div>';
+                    document.getElementById('qrActions').style.display = 'none';
+                    updateStatus();
+                    showAlert('QR code removed.', 'success');
+                } else {
+                    showAlert(data.message || 'Failed to remove QR code', 'danger');
+                }
+            } catch (e) {
+                showAlert(e.message || 'Error removing QR code', 'danger');
+            }
+        }
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand"><img src="img/logo.svg" alt="Aquatrack" style="width:22px;height:22px;vertical-align:middle;margin-right:4px;"> Aquatrack</div>
+                    <p class="footer-desc">Fresh fish marketplace connecting Filipino fishermen with buyers across the Philippines.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="products.html">Products</a>
+                    <a href="register.html">Sell on Aquatrack</a>
+                    <a href="login.html">Login</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Aquatrack. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    </div>
+
+</body>
+</html>
